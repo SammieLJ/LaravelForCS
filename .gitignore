@@ -1,0 +1,26 @@
+# Build output
+**/bin/
+**/obj/
+**/TestResults/
+artifacts/
+
+# IDE/editor
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+secrets.json
+
+# OS noise
+Thumbs.db
+.DS_Store
+
+# Codex workspace-only folders; do not publish scratch or deliverable output
+/work/
+/outputs/

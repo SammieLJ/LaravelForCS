@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>ProjectName.Hosting</PackageId>
+    <Description>ASP.NET Core hosting integration for the ProjectName framework.</Description>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\ProjectName.Abstractions\ProjectName.Abstractions.csproj" />
+  </ItemGroup>
+</Project>
