@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 * text=auto
 *.cs text eol=lf
 *.csproj text eol=lf
@@ -6,3 +7,7 @@
 *.md text eol=lf
 *.yml text eol=lf
 *.yaml text eol=lf
+=======
+# Auto detect text files and perform LF normalization
+* text=auto
+>>>>>>> origin/main
