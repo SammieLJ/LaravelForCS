@@ -53,7 +53,7 @@ The framework will not implement a database engine. A future Eloquent-inspired f
 
 ## Current vertical slice
 
-`ProjectName.Hosting` exposes `ProjectNameApplication.Create(string[] args)`, builds a standard `WebApplication`, and registers a small framework service marker. The sample maps an endpoint using native ASP.NET Core `MapGet`. This proves that package boundary and bootstrap work without inventing a routing DSL prematurely.
+`ProjectName.Hosting` exposes `CreateBuilder` and `Create`, based on the standard `WebApplication`. HTTP error handling, resource routing, form requests and a resource generator are provisional additions; see `docs/decisions/0003-http-routing-validation-cli.md`.
 
 ## Quality attributes
 

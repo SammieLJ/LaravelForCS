@@ -4,5 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\ProjectName.Hosting\ProjectName.Hosting.csproj" />
+    <ProjectReference Include="..\..\src\ProjectName.Http\ProjectName.Http.csproj" />
+    <ProjectReference Include="..\..\src\ProjectName.Routing\ProjectName.Routing.csproj" />
   </ItemGroup>
 </Project>
