@@ -1,0 +1,1460 @@
+From 6bb8dd6a3c97dffaaae6d4bd1cfec7c7329ce6a3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 12:29:50 +0100
+Subject: [PATCH] Add bootstrap fix, resource routing, form requests and
+ make:resource
+
+Resolve the .gitattributes merge conflict. Not yet compiled or tested.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01ALypUcQ3PgzxwQiRFbWJsK
+---
+ .gitattributes                                |   6 +-
+ ARCHITECTURE.md                               |   2 +-
+ ProjectName.slnx                              |   5 +
+ README.md                                     |  18 +--
+ .../0003-http-routing-validation-cli.md       |  19 +++
+ docs/http-and-routing.md                      |  51 ++++++
+ .../Controllers/PostController.cs             |  27 ++++
+ samples/ProjectName.Web/Models/Post.cs        |   3 +
+ samples/ProjectName.Web/Models/PostStore.cs   |  34 ++++
+ samples/ProjectName.Web/Program.cs            |  14 +-
+ .../ProjectName.Web/ProjectName.Web.csproj    |   2 +
+ .../ProjectName.Web/Requests/PostRequest.cs   |  11 ++
+ src/ProjectName.Cli/CliApplication.cs         |  74 +++++++++
+ src/ProjectName.Cli/ProjectName.Cli.csproj    |  13 ++
+ src/ProjectName.Cli/ResourceGenerator.cs      | 110 +++++++++++++
+ .../Templates/Controller.template             |  27 ++++
+ src/ProjectName.Cli/Templates/Model.template  |   3 +
+ .../Templates/Request.template                |  11 ++
+ src/ProjectName.Cli/Templates/Store.template  |  34 ++++
+ src/ProjectName.Cli/Templates/Test.template   |  42 +++++
+ .../ProjectNameApplication.cs                 |  21 ++-
+ src/ProjectName.Http/HttpConventions.cs       |  53 +++++++
+ src/ProjectName.Http/HttpException.cs         |  19 +++
+ src/ProjectName.Http/ProjectName.Http.csproj  |  10 ++
+ .../IResourceController.cs                    |  24 +++
+ .../ProjectName.Routing.csproj                |  11 ++
+ src/ProjectName.Routing/ResourceRouting.cs    |  59 +++++++
+ src/ProjectName.Routing/RouteInspection.cs    |  32 ++++
+ src/ProjectName.Validation/FormRequest.cs     |  20 +++
+ .../FormRequestFilter.cs                      |  67 ++++++++
+ .../ProjectName.Validation.csproj             |  10 ++
+ .../ProjectName.Cli.Tests.csproj              |  12 ++
+ .../ResourceGeneratorTests.cs                 |  72 +++++++++
+ .../HttpBehaviorTests.cs                      | 145 ++++++++++++++++++
+ .../PostResourceTests.cs                      |  42 +++++
+ 35 files changed, 1080 insertions(+), 23 deletions(-)
+ create mode 100644 docs/decisions/0003-http-routing-validation-cli.md
+ create mode 100644 docs/http-and-routing.md
+ create mode 100644 samples/ProjectName.Web/Controllers/PostController.cs
+ create mode 100644 samples/ProjectName.Web/Models/Post.cs
+ create mode 100644 samples/ProjectName.Web/Models/PostStore.cs
+ create mode 100644 samples/ProjectName.Web/Requests/PostRequest.cs
+ create mode 100644 src/ProjectName.Cli/CliApplication.cs
+ create mode 100644 src/ProjectName.Cli/ProjectName.Cli.csproj
+ create mode 100644 src/ProjectName.Cli/ResourceGenerator.cs
+ create mode 100644 src/ProjectName.Cli/Templates/Controller.template
+ create mode 100644 src/ProjectName.Cli/Templates/Model.template
+ create mode 100644 src/ProjectName.Cli/Templates/Request.template
+ create mode 100644 src/ProjectName.Cli/Templates/Store.template
+ create mode 100644 src/ProjectName.Cli/Templates/Test.template
+ create mode 100644 src/ProjectName.Http/HttpConventions.cs
+ create mode 100644 src/ProjectName.Http/HttpException.cs
+ create mode 100644 src/ProjectName.Http/ProjectName.Http.csproj
+ create mode 100644 src/ProjectName.Routing/IResourceController.cs
+ create mode 100644 src/ProjectName.Routing/ProjectName.Routing.csproj
+ create mode 100644 src/ProjectName.Routing/ResourceRouting.cs
+ create mode 100644 src/ProjectName.Routing/RouteInspection.cs
+ create mode 100644 src/ProjectName.Validation/FormRequest.cs
+ create mode 100644 src/ProjectName.Validation/FormRequestFilter.cs
+ create mode 100644 src/ProjectName.Validation/ProjectName.Validation.csproj
+ create mode 100644 tests/ProjectName.Cli.Tests/ProjectName.Cli.Tests.csproj
+ create mode 100644 tests/ProjectName.Cli.Tests/ResourceGeneratorTests.cs
+ create mode 100644 tests/ProjectName.Hosting.Tests/HttpBehaviorTests.cs
+ create mode 100644 tests/ProjectName.Hosting.Tests/PostResourceTests.cs
+
+diff --git a/.gitattributes b/.gitattributes
+index c5afad1..e29a350 100644
+--- a/.gitattributes
++++ b/.gitattributes
+@@ -1,4 +1,3 @@
+-<<<<<<< HEAD
+ * text=auto
+ *.cs text eol=lf
+ *.csproj text eol=lf
+@@ -7,7 +6,4 @@
+ *.md text eol=lf
+ *.yml text eol=lf
+ *.yaml text eol=lf
+-=======
+-# Auto detect text files and perform LF normalization
+-* text=auto
+->>>>>>> origin/main
++*.template text eol=lf
+diff --git a/ARCHITECTURE.md b/ARCHITECTURE.md
+index ffd452c..37b73bb 100644
+--- a/ARCHITECTURE.md
++++ b/ARCHITECTURE.md
+@@ -53,7 +53,7 @@ The framework will not implement a database engine. A future Eloquent-inspired f
+ 
+ ## Current vertical slice
+ 
+-`ProjectName.Hosting` exposes `ProjectNameApplication.Create(string[] args)`, builds a standard `WebApplication`, and registers a small framework service marker. The sample maps an endpoint using native ASP.NET Core `MapGet`. This proves that package boundary and bootstrap work without inventing a routing DSL prematurely.
++`ProjectName.Hosting` exposes `CreateBuilder` and `Create`, based on the standard `WebApplication`. HTTP error handling, resource routing, form requests and a resource generator are provisional additions; see `docs/decisions/0003-http-routing-validation-cli.md`.
+ 
+ ## Quality attributes
+ 
+diff --git a/ProjectName.slnx b/ProjectName.slnx
+index 7d51d1c..cc80085 100644
+--- a/ProjectName.slnx
++++ b/ProjectName.slnx
+@@ -1,5 +1,9 @@
+ <Solution>
+   <Folder Name="/src/">
++    <Project Path="src/ProjectName.Validation/ProjectName.Validation.csproj" />
++    <Project Path="src/ProjectName.Routing/ProjectName.Routing.csproj" />
++    <Project Path="src/ProjectName.Http/ProjectName.Http.csproj" />
++    <Project Path="src/ProjectName.Cli/ProjectName.Cli.csproj" />
+     <Project Path="src/ProjectName.Abstractions/ProjectName.Abstractions.csproj" />
+     <Project Path="src/ProjectName.Hosting/ProjectName.Hosting.csproj" />
+   </Folder>
+@@ -7,6 +11,7 @@
+     <Project Path="samples/ProjectName.Web/ProjectName.Web.csproj" />
+   </Folder>
+   <Folder Name="/tests/">
++    <Project Path="tests/ProjectName.Cli.Tests/ProjectName.Cli.Tests.csproj" />
+     <Project Path="tests/ProjectName.Hosting.Tests/ProjectName.Hosting.Tests.csproj" />
+   </Folder>
+ </Solution>
+diff --git a/README.md b/README.md
+index 93da078..e111123 100644
+--- a/README.md
++++ b/README.md
+@@ -10,24 +10,18 @@ ProjectName is an independent, modular .NET web framework project exploring a pr
+ 
+ ## Current proof of life
+ 
+-The sample uses the framework hosting entry point and maps `GET /`:
+-
+-```csharp
+-using ProjectName.Hosting;
+-
+-var app = ProjectNameApplication.Create(args);
+-app.MapGet("/", () => "Hello from ProjectName!");
+-app.Run();
+-```
+-
+-Run it with `dotnet run --project samples/ProjectName.Web`. The root endpoint returns `Hello from ProjectName!`.
++The sample serves `GET /` and a `/posts` resource with validation. Run it with `dotnet run --project samples/ProjectName.Web`. See [HTTP, routing, validation and generators](docs/http-and-routing.md).
+ 
+ ## Repository map
+ 
+ - `src/ProjectName.Abstractions` — stable contracts shared by framework modules.
+ - `src/ProjectName.Hosting` — ASP.NET Core integration and application bootstrap.
++- `src/ProjectName.Http` — error response policy.
++- `src/ProjectName.Routing` — resource routes and route inspection.
++- `src/ProjectName.Validation` — form requests.
++- `src/ProjectName.Cli` — resource generator.
+ - `samples/ProjectName.Web` — minimal runnable example.
+-- `tests/ProjectName.Hosting.Tests` — hosting behavior tests.
++- `tests/` — integration and generator tests.
+ - `docs/tasks` — ten implementation specifications for foundation sprint 1.
+ - `docs/decisions` — architecture decision records.
+ 
+diff --git a/docs/decisions/0003-http-routing-validation-cli.md b/docs/decisions/0003-http-routing-validation-cli.md
+new file mode 100644
+index 0000000..bede693
+--- /dev/null
++++ b/docs/decisions/0003-http-routing-validation-cli.md
+@@ -0,0 +1,19 @@
++# ADR 0003: Add HTTP, routing, validation and CLI packages
++
++- **Status:** Proposed (awaiting project owner approval)
++- **Date:** 2026-12-05
++
++## Decision
++
++Add `ProjectName.Http`, `ProjectName.Routing`, `ProjectName.Validation` and `ProjectName.Cli`.
++
++- Validation references the ASP.NET Core shared framework, because it runs as an endpoint filter.
++  This changes the earlier "Abstractions; optional adapters" rule.
++- Routing references Validation so that resources apply form request rules.
++- Validation uses built-in data annotations. No third-party dependency is added.
++- The CLI has no runtime dependency on other framework packages.
++
++## Consequences
++
++Resource actions are limited to integer identifiers and one input type. Nested objects are not
++validated. Generated resources use an in-memory store until the data foundation sprint.
+diff --git a/docs/http-and-routing.md b/docs/http-and-routing.md
+new file mode 100644
+index 0000000..9f190eb
+--- /dev/null
++++ b/docs/http-and-routing.md
+@@ -0,0 +1,51 @@
++# HTTP, routing, validation and generators
++
++## Setup
++
++```csharp
++var builder = ProjectNameApplication.CreateBuilder(args);
++builder.Services.AddProjectNameHttp();
++builder.Services.AddSingleton<PostStore>();
++builder.Services.AddScoped<PostController>();
++
++var app = builder.Build();
++app.UseProjectNameHttp();                    // first, so it covers later middleware
++app.MapResource<PostController, PostRequest>("/posts");
++app.Run();
++```
++
++## Resource routes
++
++| Method | Path | Action | Name |
++|---|---|---|---|
++| GET | `/posts` | Index | `posts.index` |
++| GET | `/posts/{id}` | Show | `posts.show` |
++| POST | `/posts` | Store | `posts.store` |
++| PUT | `/posts/{id}` | Update | `posts.update` |
++| DELETE | `/posts/{id}` | Destroy | `posts.destroy` |
++
++Route names must be unique. Pass `name:` when two groups contain the same resource path.
++`app.ListRoutes()` returns the mapped routes. `MapResource` returns the group, so ASP.NET Core
++conventions such as `.RequireAuthorization()` apply.
++
++## Error responses
++
++| Cause | Status |
++|---|---|
++| `HttpException` | its status code; its message is sent to the client |
++| Malformed request | 400 |
++| `FormRequest.AuthorizeAsync` returns false | 403 |
++| Validation failure | 422 |
++| Any other exception | 500, without details |
++
++## Generating a resource
++
++```sh
++dotnet run --project src/ProjectName.Cli -- make:resource BlogPost \
++  --project samples/ProjectName.Web --namespace ProjectName.Web \
++  --tests tests/ProjectName.Hosting.Tests
++```
++
++The command creates a model, an in-memory store, a form request, a controller and tests, and prints
++the registration lines for `Program.cs`. The generated tests pass after those lines are added.
++Existing files are never overwritten.
+diff --git a/samples/ProjectName.Web/Controllers/PostController.cs b/samples/ProjectName.Web/Controllers/PostController.cs
+new file mode 100644
+index 0000000..60f861d
+--- /dev/null
++++ b/samples/ProjectName.Web/Controllers/PostController.cs
+@@ -0,0 +1,27 @@
++using Microsoft.AspNetCore.Http;
++using ProjectName.Routing;
++using ProjectName.Web.Models;
++using ProjectName.Web.Requests;
++
++namespace ProjectName.Web.Controllers;
++
++public sealed class PostController(PostStore store) : IResourceController<PostRequest>
++{
++    public Task<IResult> Index(CancellationToken cancellationToken) =>
++        Task.FromResult(Results.Ok(store.All()));
++
++    public Task<IResult> Show(int id, CancellationToken cancellationToken) =>
++        Task.FromResult(store.Find(id) is { } item ? Results.Ok(item) : Results.NotFound());
++
++    public Task<IResult> Store(PostRequest input, CancellationToken cancellationToken)
++    {
++        var item = store.Add(input.Name);
++        return Task.FromResult(Results.CreatedAtRoute("posts.show", new { id = item.Id }, item));
++    }
++
++    public Task<IResult> Update(int id, PostRequest input, CancellationToken cancellationToken) =>
++        Task.FromResult(store.Update(id, input.Name) is { } item ? Results.Ok(item) : Results.NotFound());
++
++    public Task<IResult> Destroy(int id, CancellationToken cancellationToken) =>
++        Task.FromResult(store.Remove(id) ? Results.NoContent() : Results.NotFound());
++}
+diff --git a/samples/ProjectName.Web/Models/Post.cs b/samples/ProjectName.Web/Models/Post.cs
+new file mode 100644
+index 0000000..618deac
+--- /dev/null
++++ b/samples/ProjectName.Web/Models/Post.cs
+@@ -0,0 +1,3 @@
++namespace ProjectName.Web.Models;
++
++public sealed record Post(int Id, string Name);
+diff --git a/samples/ProjectName.Web/Models/PostStore.cs b/samples/ProjectName.Web/Models/PostStore.cs
+new file mode 100644
+index 0000000..aaed220
+--- /dev/null
++++ b/samples/ProjectName.Web/Models/PostStore.cs
+@@ -0,0 +1,34 @@
++using System.Collections.Concurrent;
++
++namespace ProjectName.Web.Models;
++
++// In-memory placeholder. Data is lost when the application stops.
++public sealed class PostStore
++{
++    private readonly ConcurrentDictionary<int, Post> _items = new();
++    private int _lastId;
++
++    public IReadOnlyList<Post> All() => _items.Values.OrderBy(item => item.Id).ToArray();
++
++    public Post? Find(int id) => _items.GetValueOrDefault(id);
++
++    public Post Add(string name)
++    {
++        var item = new Post(Interlocked.Increment(ref _lastId), name);
++        _items[item.Id] = item;
++        return item;
++    }
++
++    public Post? Update(int id, string name)
++    {
++        if (!_items.TryGetValue(id, out var current))
++        {
++            return null;
++        }
++
++        var updated = current with { Name = name };
++        return _items.TryUpdate(id, updated, current) ? updated : null;
++    }
++
++    public bool Remove(int id) => _items.TryRemove(id, out _);
++}
+diff --git a/samples/ProjectName.Web/Program.cs b/samples/ProjectName.Web/Program.cs
+index d315a0d..63b7c22 100644
+--- a/samples/ProjectName.Web/Program.cs
++++ b/samples/ProjectName.Web/Program.cs
+@@ -1,8 +1,20 @@
+ using ProjectName.Hosting;
++using ProjectName.Http;
++using ProjectName.Routing;
++using ProjectName.Web.Controllers;
++using ProjectName.Web.Models;
++using ProjectName.Web.Requests;
+ 
+-var app = ProjectNameApplication.Create(args);
++var builder = ProjectNameApplication.CreateBuilder(args);
++builder.Services.AddProjectNameHttp();
++builder.Services.AddSingleton<PostStore>();
++builder.Services.AddScoped<PostController>();
++
++var app = builder.Build();
++app.UseProjectNameHttp();
+ 
+ app.MapGet("/", () => Results.Text("Hello from ProjectName!"));
++app.MapResource<PostController, PostRequest>("/posts");
+ 
+ app.Run();
+ 
+diff --git a/samples/ProjectName.Web/ProjectName.Web.csproj b/samples/ProjectName.Web/ProjectName.Web.csproj
+index 8b592ce..b39c022 100644
+--- a/samples/ProjectName.Web/ProjectName.Web.csproj
++++ b/samples/ProjectName.Web/ProjectName.Web.csproj
+@@ -4,5 +4,7 @@
+   </PropertyGroup>
+   <ItemGroup>
+     <ProjectReference Include="..\..\src\ProjectName.Hosting\ProjectName.Hosting.csproj" />
++    <ProjectReference Include="..\..\src\ProjectName.Http\ProjectName.Http.csproj" />
++    <ProjectReference Include="..\..\src\ProjectName.Routing\ProjectName.Routing.csproj" />
+   </ItemGroup>
+ </Project>
+diff --git a/samples/ProjectName.Web/Requests/PostRequest.cs b/samples/ProjectName.Web/Requests/PostRequest.cs
+new file mode 100644
+index 0000000..e208ae5
+--- /dev/null
++++ b/samples/ProjectName.Web/Requests/PostRequest.cs
+@@ -0,0 +1,11 @@
++using System.ComponentModel.DataAnnotations;
++using ProjectName.Validation;
++
++namespace ProjectName.Web.Requests;
++
++public sealed class PostRequest : FormRequest
++{
++    [Required]
++    [StringLength(120, MinimumLength = 2)]
++    public string Name { get; set; } = string.Empty;
++}
+diff --git a/src/ProjectName.Cli/CliApplication.cs b/src/ProjectName.Cli/CliApplication.cs
+new file mode 100644
+index 0000000..048d5a3
+--- /dev/null
++++ b/src/ProjectName.Cli/CliApplication.cs
+@@ -0,0 +1,74 @@
++namespace ProjectName.Cli;
++
++/// <summary>Command-line entry point.</summary>
++public static class CliApplication
++{
++    private const string Usage =
++        "Usage: make:resource <Name> --project <dir> [--namespace <ns>] [--tests <dir>] [--test-namespace <ns>]";
++
++    /// <summary>Runs the process.</summary>
++    public static int Main(string[] args) => Run(args, Console.Out, Console.Error);
++
++    /// <summary>Runs a command and returns the exit code.</summary>
++    public static int Run(string[] args, TextWriter output, TextWriter error)
++    {
++        ArgumentNullException.ThrowIfNull(args);
++
++        if (args.Length < 2 || args[0] != "make:resource" || args.Length % 2 != 0)
++        {
++            error.WriteLine(Usage);
++            return 1;
++        }
++
++        var values = new Dictionary<string, string>(StringComparer.Ordinal);
++        for (var index = 2; index < args.Length; index += 2)
++        {
++            if (args[index] is not ("--project" or "--namespace" or "--tests" or "--test-namespace")
++                || !values.TryAdd(args[index], args[index + 1]))
++            {
++                error.WriteLine(Usage);
++                return 1;
++            }
++        }
++
++        if (!values.TryGetValue("--project", out var project) || !Directory.Exists(project))
++        {
++            error.WriteLine("--project must name an existing directory.");
++            return 1;
++        }
++
++        var tests = values.GetValueOrDefault("--tests");
++        var options = new ResourceOptions(
++            args[1],
++            project,
++            values.GetValueOrDefault("--namespace") ?? DirectoryName(project),
++            tests,
++            values.GetValueOrDefault("--test-namespace") ?? (tests is null ? null : DirectoryName(tests)));
++
++        try
++        {
++            foreach (var path in ResourceGenerator.Generate(options))
++            {
++                output.WriteLine($"Created {path}");
++            }
++        }
++        catch (Exception exception) when (exception is ArgumentException or IOException or UnauthorizedAccessException)
++        {
++            error.WriteLine(exception.Message);
++            return 1;
++        }
++
++        var name = options.Name;
++        output.WriteLine();
++        output.WriteLine("Add to Program.cs, before Build():");
++        output.WriteLine($"  builder.Services.AddSingleton<{options.Namespace}.Models.{name}Store>();");
++        output.WriteLine($"  builder.Services.AddScoped<{options.Namespace}.Controllers.{name}Controller>();");
++        output.WriteLine("After Build():");
++        output.WriteLine(
++            $"  app.MapResource<{options.Namespace}.Controllers.{name}Controller, {options.Namespace}.Requests.{name}Request>(\"/{ResourceGenerator.RouteFor(name)}\");");
++        return 0;
++    }
++
++    private static string DirectoryName(string path) =>
++        new DirectoryInfo(Path.GetFullPath(path)).Name;
++}
+diff --git a/src/ProjectName.Cli/ProjectName.Cli.csproj b/src/ProjectName.Cli/ProjectName.Cli.csproj
+new file mode 100644
+index 0000000..c6f2b1f
+--- /dev/null
++++ b/src/ProjectName.Cli/ProjectName.Cli.csproj
+@@ -0,0 +1,13 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>Exe</OutputType>
++    <PackageId>ProjectName.Cli</PackageId>
++    <Description>Developer commands for the ProjectName framework.</Description>
++    <IsPackable>true</IsPackable>
++    <PackAsTool>true</PackAsTool>
++    <ToolCommandName>projectname</ToolCommandName>
++  </PropertyGroup>
++  <ItemGroup>
++    <EmbeddedResource Include="Templates\*.template" LogicalName="%(Filename)" WithCulture="false" />
++  </ItemGroup>
++</Project>
+diff --git a/src/ProjectName.Cli/ResourceGenerator.cs b/src/ProjectName.Cli/ResourceGenerator.cs
+new file mode 100644
+index 0000000..184c00c
+--- /dev/null
++++ b/src/ProjectName.Cli/ResourceGenerator.cs
+@@ -0,0 +1,110 @@
++using System.Text.RegularExpressions;
++
++namespace ProjectName.Cli;
++
++/// <summary>Generates the files of a resource.</summary>
++public static partial class ResourceGenerator
++{
++    private static readonly string[] ReservedNames = ["Program", "Results", "Task"];
++
++    /// <summary>Writes the resource files. Nothing is written when any target already exists.</summary>
++    /// <returns>The paths of the created files.</returns>
++    public static IReadOnlyList<string> Generate(ResourceOptions options)
++    {
++        ArgumentNullException.ThrowIfNull(options);
++
++        if (!NamePattern().IsMatch(options.Name) || ReservedNames.Contains(options.Name))
++        {
++            throw new ArgumentException($"'{options.Name}' is not a usable resource name. Use PascalCase, for example BlogPost.");
++        }
++
++        foreach (var value in new[] { options.Namespace, options.TestNamespace })
++        {
++            if (value is not null && !NamespacePattern().IsMatch(value))
++            {
++                throw new ArgumentException($"'{value}' is not a valid namespace.");
++            }
++        }
++
++        var name = options.Name;
++        var files = new List<(string Template, string Path)>
++        {
++            ("Model", Path.Combine(options.ProjectDirectory, "Models", $"{name}.cs")),
++            ("Store", Path.Combine(options.ProjectDirectory, "Models", $"{name}Store.cs")),
++            ("Request", Path.Combine(options.ProjectDirectory, "Requests", $"{name}Request.cs")),
++            ("Controller", Path.Combine(options.ProjectDirectory, "Controllers", $"{name}Controller.cs")),
++        };
++
++        if (options.TestDirectory is not null)
++        {
++            if (options.TestNamespace is null)
++            {
++                throw new ArgumentException("A test namespace is required with a test directory.");
++            }
++
++            files.Add(("Test", Path.Combine(options.TestDirectory, $"{name}ResourceTests.cs")));
++        }
++
++        var existing = files.FirstOrDefault(file => File.Exists(file.Path));
++        if (existing.Path is not null)
++        {
++            throw new IOException($"'{existing.Path}' already exists.");
++        }
++
++        foreach (var file in files)
++        {
++            var content = ReadTemplate(file.Template)
++                .Replace("{{Namespace}}", options.Namespace)
++                .Replace("{{TestNamespace}}", options.TestNamespace)
++                .Replace("{{Name}}", name)
++                .Replace("{{route}}", RouteFor(name));
++
++            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file.Path))!);
++            File.WriteAllText(file.Path, content);
++        }
++
++        return files.Select(file => file.Path).ToArray();
++    }
++
++    /// <summary>Returns the plural kebab-case path segment, using simple English rules.</summary>
++    public static string RouteFor(string name)
++    {
++        ArgumentException.ThrowIfNullOrEmpty(name);
++        var kebab = WordBoundary().Replace(name, "-").ToLowerInvariant();
++
++        if (kebab.Length > 1 && kebab[^1] == 'y' && !"aeiou".Contains(kebab[^2]))
++        {
++            return kebab[..^1] + "ies";
++        }
++
++        string[] sibilants = ["s", "x", "z", "ch", "sh"];
++        return sibilants.Any(ending => kebab.EndsWith(ending, StringComparison.Ordinal))
++            ? kebab + "es"
++            : kebab + "s";
++    }
++
++    private static string ReadTemplate(string name)
++    {
++        using var stream = typeof(ResourceGenerator).Assembly.GetManifestResourceStream(name)
++            ?? throw new InvalidOperationException($"Template '{name}' is missing.");
++        using var reader = new StreamReader(stream);
++        return reader.ReadToEnd().ReplaceLineEndings("\n");
++    }
++
++    [GeneratedRegex("^[A-Z][A-Za-z0-9]*$")]
++    private static partial Regex NamePattern();
++
++    [GeneratedRegex(@"^[A-Za-z_]\w*(\.[A-Za-z_]\w*)*$")]
++    private static partial Regex NamespacePattern();
++
++    [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])")]
++    private static partial Regex WordBoundary();
++}
++
++/// <summary>Input for <see cref="ResourceGenerator"/>.</summary>
++public sealed record ResourceOptions(
++    string Name,
++    string ProjectDirectory,
++    string Namespace,
++    string? TestDirectory = null,
++    string? TestNamespace = null);
+diff --git a/src/ProjectName.Cli/Templates/Controller.template b/src/ProjectName.Cli/Templates/Controller.template
+new file mode 100644
+index 0000000..8eea9c0
+--- /dev/null
++++ b/src/ProjectName.Cli/Templates/Controller.template
+@@ -0,0 +1,27 @@
++using Microsoft.AspNetCore.Http;
++using ProjectName.Routing;
++using {{Namespace}}.Models;
++using {{Namespace}}.Requests;
++
++namespace {{Namespace}}.Controllers;
++
++public sealed class {{Name}}Controller({{Name}}Store store) : IResourceController<{{Name}}Request>
++{
++    public Task<IResult> Index(CancellationToken cancellationToken) =>
++        Task.FromResult(Results.Ok(store.All()));
++
++    public Task<IResult> Show(int id, CancellationToken cancellationToken) =>
++        Task.FromResult(store.Find(id) is { } item ? Results.Ok(item) : Results.NotFound());
++
++    public Task<IResult> Store({{Name}}Request input, CancellationToken cancellationToken)
++    {
++        var item = store.Add(input.Name);
++        return Task.FromResult(Results.CreatedAtRoute("{{route}}.show", new { id = item.Id }, item));
++    }
++
++    public Task<IResult> Update(int id, {{Name}}Request input, CancellationToken cancellationToken) =>
++        Task.FromResult(store.Update(id, input.Name) is { } item ? Results.Ok(item) : Results.NotFound());
++
++    public Task<IResult> Destroy(int id, CancellationToken cancellationToken) =>
++        Task.FromResult(store.Remove(id) ? Results.NoContent() : Results.NotFound());
++}
+diff --git a/src/ProjectName.Cli/Templates/Model.template b/src/ProjectName.Cli/Templates/Model.template
+new file mode 100644
+index 0000000..5eaf464
+--- /dev/null
++++ b/src/ProjectName.Cli/Templates/Model.template
+@@ -0,0 +1,3 @@
++namespace {{Namespace}}.Models;
++
++public sealed record {{Name}}(int Id, string Name);
+diff --git a/src/ProjectName.Cli/Templates/Request.template b/src/ProjectName.Cli/Templates/Request.template
+new file mode 100644
+index 0000000..23d7eac
+--- /dev/null
++++ b/src/ProjectName.Cli/Templates/Request.template
+@@ -0,0 +1,11 @@
++using System.ComponentModel.DataAnnotations;
++using ProjectName.Validation;
++
++namespace {{Namespace}}.Requests;
++
++public sealed class {{Name}}Request : FormRequest
++{
++    [Required]
++    [StringLength(120, MinimumLength = 2)]
++    public string Name { get; set; } = string.Empty;
++}
+diff --git a/src/ProjectName.Cli/Templates/Store.template b/src/ProjectName.Cli/Templates/Store.template
+new file mode 100644
+index 0000000..29cd023
+--- /dev/null
++++ b/src/ProjectName.Cli/Templates/Store.template
+@@ -0,0 +1,34 @@
++using System.Collections.Concurrent;
++
++namespace {{Namespace}}.Models;
++
++// In-memory placeholder. Data is lost when the application stops.
++public sealed class {{Name}}Store
++{
++    private readonly ConcurrentDictionary<int, {{Name}}> _items = new();
++    private int _lastId;
++
++    public IReadOnlyList<{{Name}}> All() => _items.Values.OrderBy(item => item.Id).ToArray();
++
++    public {{Name}}? Find(int id) => _items.GetValueOrDefault(id);
++
++    public {{Name}} Add(string name)
++    {
++        var item = new {{Name}}(Interlocked.Increment(ref _lastId), name);
++        _items[item.Id] = item;
++        return item;
++    }
++
++    public {{Name}}? Update(int id, string name)
++    {
++        if (!_items.TryGetValue(id, out var current))
++        {
++            return null;
++        }
++
++        var updated = current with { Name = name };
++        return _items.TryUpdate(id, updated, current) ? updated : null;
++    }
++
++    public bool Remove(int id) => _items.TryRemove(id, out _);
++}
+diff --git a/src/ProjectName.Cli/Templates/Test.template b/src/ProjectName.Cli/Templates/Test.template
+new file mode 100644
+index 0000000..6dfc1b8
+--- /dev/null
++++ b/src/ProjectName.Cli/Templates/Test.template
+@@ -0,0 +1,42 @@
++using System.Net;
++using System.Net.Http.Json;
++using Microsoft.AspNetCore.Mvc.Testing;
++using Xunit;
++
++namespace {{TestNamespace}};
++
++public sealed class {{Name}}ResourceTests(WebApplicationFactory<Program> factory)
++    : IClassFixture<WebApplicationFactory<Program>>
++{
++    [Fact]
++    public async Task Resource_CanBeCreatedUpdatedAndDeleted()
++    {
++        using var client = factory.CreateClient();
++
++        using var created = await client.PostAsJsonAsync("/{{route}}", new { name = "First" });
++        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
++        var location = created.Headers.Location;
++        Assert.NotNull(location);
++
++        using var updated = await client.PutAsJsonAsync(location, new { name = "Second" });
++        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
++        Assert.Contains("Second", await client.GetStringAsync(location));
++
++        using var deleted = await client.DeleteAsync(location);
++        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
++
++        using var missing = await client.GetAsync(location);
++        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
++    }
++
++    [Fact]
++    public async Task Store_RejectsInvalidInput()
++    {
++        using var client = factory.CreateClient();
++
++        using var response = await client.PostAsJsonAsync("/{{route}}", new { name = "" });
++
++        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
++        Assert.Contains("\"name\"", await response.Content.ReadAsStringAsync());
++    }
++}
+diff --git a/src/ProjectName.Hosting/ProjectNameApplication.cs b/src/ProjectName.Hosting/ProjectNameApplication.cs
+index 12df623..f5c1b00 100644
+--- a/src/ProjectName.Hosting/ProjectNameApplication.cs
++++ b/src/ProjectName.Hosting/ProjectNameApplication.cs
+@@ -1,5 +1,6 @@
+ using Microsoft.AspNetCore.Builder;
+ using Microsoft.Extensions.DependencyInjection;
++using Microsoft.Extensions.DependencyInjection.Extensions;
+ using ProjectName.Abstractions;
+ 
+ namespace ProjectName.Hosting;
+@@ -7,16 +8,28 @@ namespace ProjectName.Hosting;
+ /// <summary>Creates an ASP.NET Core application with ProjectName framework services registered.</summary>
+ public static class ProjectNameApplication
+ {
+-    /// <summary>Creates the application builder and registers the initial framework services.</summary>
++    /// <summary>Creates an application builder with the framework services registered.</summary>
+     /// <param name="args">Command-line arguments passed to the application.</param>
+-    /// <returns>A configured, but not yet started, ASP.NET Core application.</returns>
+-    public static WebApplication Create(string[] args)
++    /// <returns>A standard builder that accepts further services and configuration.</returns>
++    public static WebApplicationBuilder CreateBuilder(string[] args)
+     {
+         ArgumentNullException.ThrowIfNull(args);
+ 
+         var builder = WebApplication.CreateBuilder(args);
+         builder.Services.AddProjectNameFramework();
+ 
++        return builder;
++    }
++
++    /// <summary>Creates and builds an application.</summary>
++    /// <param name="args">Command-line arguments passed to the application.</param>
++    /// <param name="configure">Optional callback that runs before the application is built.</param>
++    /// <returns>A configured, but not yet started, ASP.NET Core application.</returns>
++    public static WebApplication Create(string[] args, Action<WebApplicationBuilder>? configure = null)
++    {
++        var builder = CreateBuilder(args);
++        configure?.Invoke(builder);
++
+         return builder.Build();
+     }
+ 
+@@ -26,7 +39,7 @@ public static class ProjectNameApplication
+     public static IServiceCollection AddProjectNameFramework(this IServiceCollection services)
+     {
+         ArgumentNullException.ThrowIfNull(services);
+-        services.AddSingleton<IProjectNameService, ProjectNameServiceMarker>();
++        services.TryAddSingleton<IProjectNameService, ProjectNameServiceMarker>();
+         return services;
+     }
+ 
+diff --git a/src/ProjectName.Http/HttpConventions.cs b/src/ProjectName.Http/HttpConventions.cs
+new file mode 100644
+index 0000000..d923f2f
+--- /dev/null
++++ b/src/ProjectName.Http/HttpConventions.cs
+@@ -0,0 +1,53 @@
++using Microsoft.AspNetCore.Builder;
++using Microsoft.AspNetCore.Diagnostics;
++using Microsoft.AspNetCore.Http;
++using Microsoft.Extensions.DependencyInjection;
++using Microsoft.Extensions.Logging;
++
++namespace ProjectName.Http;
++
++/// <summary>Registers the framework's error response policy.</summary>
++public static class HttpConventions
++{
++    /// <summary>Adds problem details and the exception-to-response mapping.</summary>
++    public static IServiceCollection AddProjectNameHttp(this IServiceCollection services)
++    {
++        ArgumentNullException.ThrowIfNull(services);
++        services.AddProblemDetails();
++        services.AddExceptionHandler<ProblemExceptionHandler>();
++        return services;
++    }
++
++    /// <summary>Adds error handling middleware. Call it before any other middleware.</summary>
++    public static IApplicationBuilder UseProjectNameHttp(this IApplicationBuilder app)
++    {
++        ArgumentNullException.ThrowIfNull(app);
++        app.UseExceptionHandler();
++        app.UseStatusCodePages();
++        return app;
++    }
++
++    private sealed class ProblemExceptionHandler(ILogger<ProblemExceptionHandler> logger) : IExceptionHandler
++    {
++        public async ValueTask<bool> TryHandleAsync(
++            HttpContext httpContext,
++            Exception exception,
++            CancellationToken cancellationToken)
++        {
++            var (status, title) = exception switch
++            {
++                HttpException http => (http.StatusCode, http.Message),
++                BadHttpRequestException bad => (bad.StatusCode, "The request could not be processed."),
++                _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred."),
++            };
++
++            if (status >= StatusCodes.Status500InternalServerError)
++            {
++                logger.LogError(exception, "Request failed with status code {StatusCode}.", status);
++            }
++
++            await Results.Problem(statusCode: status, title: title).ExecuteAsync(httpContext);
++            return true;
++        }
++    }
++}
+diff --git a/src/ProjectName.Http/HttpException.cs b/src/ProjectName.Http/HttpException.cs
+new file mode 100644
+index 0000000..a85dd02
+--- /dev/null
++++ b/src/ProjectName.Http/HttpException.cs
+@@ -0,0 +1,19 @@
++namespace ProjectName.Http;
++
++/// <summary>An error that maps to a specific HTTP status code. The message is sent to the client.</summary>
++public sealed class HttpException : Exception
++{
++    /// <summary>Creates the exception.</summary>
++    /// <param name="statusCode">A client or server error status code (400-599).</param>
++    /// <param name="message">A message that is safe to show to the client.</param>
++    public HttpException(int statusCode, string message)
++        : base(message)
++    {
++        ArgumentOutOfRangeException.ThrowIfLessThan(statusCode, 400);
++        ArgumentOutOfRangeException.ThrowIfGreaterThan(statusCode, 599);
++        StatusCode = statusCode;
++    }
++
++    /// <summary>The HTTP status code of the response.</summary>
++    public int StatusCode { get; }
++}
+diff --git a/src/ProjectName.Http/ProjectName.Http.csproj b/src/ProjectName.Http/ProjectName.Http.csproj
+new file mode 100644
+index 0000000..60a7266
+--- /dev/null
++++ b/src/ProjectName.Http/ProjectName.Http.csproj
+@@ -0,0 +1,10 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <PackageId>ProjectName.Http</PackageId>
++    <Description>HTTP conventions and exception handling for the ProjectName framework.</Description>
++    <IsPackable>true</IsPackable>
++  </PropertyGroup>
++  <ItemGroup>
++    <FrameworkReference Include="Microsoft.AspNetCore.App" />
++  </ItemGroup>
++</Project>
+diff --git a/src/ProjectName.Routing/IResourceController.cs b/src/ProjectName.Routing/IResourceController.cs
+new file mode 100644
+index 0000000..ddbe469
+--- /dev/null
++++ b/src/ProjectName.Routing/IResourceController.cs
+@@ -0,0 +1,24 @@
++using Microsoft.AspNetCore.Http;
++
++namespace ProjectName.Routing;
++
++/// <summary>The five actions of a JSON resource.</summary>
++/// <typeparam name="TInput">The request body for creating and updating the resource.</typeparam>
++public interface IResourceController<in TInput>
++    where TInput : class
++{
++    /// <summary>Lists resources.</summary>
++    Task<IResult> Index(CancellationToken cancellationToken);
++
++    /// <summary>Returns one resource.</summary>
++    Task<IResult> Show(int id, CancellationToken cancellationToken);
++
++    /// <summary>Creates a resource.</summary>
++    Task<IResult> Store(TInput input, CancellationToken cancellationToken);
++
++    /// <summary>Replaces a resource.</summary>
++    Task<IResult> Update(int id, TInput input, CancellationToken cancellationToken);
++
++    /// <summary>Deletes a resource.</summary>
++    Task<IResult> Destroy(int id, CancellationToken cancellationToken);
++}
+diff --git a/src/ProjectName.Routing/ProjectName.Routing.csproj b/src/ProjectName.Routing/ProjectName.Routing.csproj
+new file mode 100644
+index 0000000..1c0ebb9
+--- /dev/null
++++ b/src/ProjectName.Routing/ProjectName.Routing.csproj
+@@ -0,0 +1,11 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <PackageId>ProjectName.Routing</PackageId>
++    <Description>Resource routing for the ProjectName framework.</Description>
++    <IsPackable>true</IsPackable>
++  </PropertyGroup>
++  <ItemGroup>
++    <FrameworkReference Include="Microsoft.AspNetCore.App" />
++    <ProjectReference Include="..\ProjectName.Validation\ProjectName.Validation.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/src/ProjectName.Routing/ResourceRouting.cs b/src/ProjectName.Routing/ResourceRouting.cs
+new file mode 100644
+index 0000000..5f6fd0d
+--- /dev/null
++++ b/src/ProjectName.Routing/ResourceRouting.cs
+@@ -0,0 +1,59 @@
++using Microsoft.AspNetCore.Builder;
++using Microsoft.AspNetCore.Mvc;
++using Microsoft.AspNetCore.Routing;
++using ProjectName.Validation;
++
++namespace ProjectName.Routing;
++
++/// <summary>Maps resource controllers onto ASP.NET Core endpoint routing.</summary>
++public static class ResourceRouting
++{
++    /// <summary>
++    /// Maps index, show, store, update and destroy routes. The controller must be registered
++    /// in dependency injection. Form request rules are applied to the whole group.
++    /// </summary>
++    /// <param name="routes">The application or a parent route group.</param>
++    /// <param name="prefix">The resource path, for example <c>/posts</c>.</param>
++    /// <param name="name">Route name prefix. Defaults to the literal path segments joined with dots.</param>
++    /// <returns>The route group, for adding authorization, filters or other conventions.</returns>
++    public static RouteGroupBuilder MapResource<TController, TInput>(
++        this IEndpointRouteBuilder routes,
++        string prefix,
++        string? name = null)
++        where TController : class, IResourceController<TInput>
++        where TInput : class
++    {
++        ArgumentNullException.ThrowIfNull(routes);
++        ArgumentException.ThrowIfNullOrWhiteSpace(prefix);
++
++        name ??= string.Join(
++            '.',
++            prefix.Split('/', StringSplitOptions.RemoveEmptyEntries).Where(segment => !segment.StartsWith('{')));
++
++        var group = routes.MapGroup(prefix).WithFormRequests();
++
++        group.MapGet("/", ([FromServices] TController controller, CancellationToken token) =>
++            controller.Index(token))
++            .WithName($"{name}.index");
++
++        group.MapGet("/{id:int}", (int id, [FromServices] TController controller, CancellationToken token) =>
++            controller.Show(id, token))
++            .WithName($"{name}.show");
++
++        group.MapPost("/", ([FromBody] TInput input, [FromServices] TController controller, CancellationToken token) =>
++            controller.Store(input, token))
++            .WithName($"{name}.store");
++
++        group.MapPut(
++            "/{id:int}",
++            (int id, [FromBody] TInput input, [FromServices] TController controller, CancellationToken token) =>
++                controller.Update(id, input, token))
++            .WithName($"{name}.update");
++
++        group.MapDelete("/{id:int}", (int id, [FromServices] TController controller, CancellationToken token) =>
++            controller.Destroy(id, token))
++            .WithName($"{name}.destroy");
++
++        return group;
++    }
++}
+diff --git a/src/ProjectName.Routing/RouteInspection.cs b/src/ProjectName.Routing/RouteInspection.cs
+new file mode 100644
+index 0000000..f39096e
+--- /dev/null
++++ b/src/ProjectName.Routing/RouteInspection.cs
+@@ -0,0 +1,32 @@
++using Microsoft.AspNetCore.Routing;
++
++namespace ProjectName.Routing;
++
++/// <summary>A mapped route.</summary>
++/// <param name="Methods">Comma-separated HTTP methods, or <c>*</c> when unrestricted.</param>
++/// <param name="Pattern">The route pattern.</param>
++/// <param name="Name">The endpoint name, if any.</param>
++public sealed record RouteDescription(string Methods, string Pattern, string? Name);
++
++/// <summary>Lists the routes of an application.</summary>
++public static class RouteInspection
++{
++    /// <summary>Returns the routes mapped so far, ordered by pattern and method.</summary>
++    public static IReadOnlyList<RouteDescription> ListRoutes(this IEndpointRouteBuilder routes)
++    {
++        ArgumentNullException.ThrowIfNull(routes);
++
++        return routes.DataSources
++            .SelectMany(source => source.Endpoints)
++            .OfType<RouteEndpoint>()
++            .Select(endpoint => new RouteDescription(
++                endpoint.Metadata.GetMetadata<IHttpMethodMetadata>() is { HttpMethods.Count: > 0 } metadata
++                    ? string.Join(',', metadata.HttpMethods)
++                    : "*",
++                endpoint.RoutePattern.RawText ?? string.Empty,
++                endpoint.Metadata.GetMetadata<IEndpointNameMetadata>()?.EndpointName))
++            .OrderBy(route => route.Pattern, StringComparer.Ordinal)
++            .ThenBy(route => route.Methods, StringComparer.Ordinal)
++            .ToArray();
++    }
++}
+diff --git a/src/ProjectName.Validation/FormRequest.cs b/src/ProjectName.Validation/FormRequest.cs
+new file mode 100644
+index 0000000..7101d0e
+--- /dev/null
++++ b/src/ProjectName.Validation/FormRequest.cs
+@@ -0,0 +1,20 @@
++using System.ComponentModel.DataAnnotations;
++using Microsoft.AspNetCore.Http;
++
++namespace ProjectName.Validation;
++
++/// <summary>
++/// Base class for request bodies that carry their own authorization and validation rules.
++/// Declare simple rules with data annotation attributes and cross-field rules in <see cref="Rules"/>.
++/// </summary>
++public abstract class FormRequest
++{
++    /// <summary>
++    /// Decides whether the current caller may send this request. The default allows every caller,
++    /// so protect endpoints with authentication and policies, or override this method.
++    /// </summary>
++    public virtual ValueTask<bool> AuthorizeAsync(HttpContext context) => ValueTask.FromResult(true);
++
++    /// <summary>Additional rules. They run only after all attribute rules pass.</summary>
++    public virtual IEnumerable<ValidationResult> Rules(ValidationContext context) => [];
++}
+diff --git a/src/ProjectName.Validation/FormRequestFilter.cs b/src/ProjectName.Validation/FormRequestFilter.cs
+new file mode 100644
+index 0000000..384c2c7
+--- /dev/null
++++ b/src/ProjectName.Validation/FormRequestFilter.cs
+@@ -0,0 +1,67 @@
++using System.ComponentModel.DataAnnotations;
++using System.Text.Json;
++using Microsoft.AspNetCore.Builder;
++using Microsoft.AspNetCore.Http;
++
++namespace ProjectName.Validation;
++
++/// <summary>Applies <see cref="FormRequest"/> rules to endpoints.</summary>
++public static class FormRequestExtensions
++{
++    /// <summary>
++    /// Authorizes and validates every <see cref="FormRequest"/> argument before the handler runs.
++    /// Responds with 403 when not authorized and 422 when invalid. Nested objects are not validated.
++    /// </summary>
++    public static TBuilder WithFormRequests<TBuilder>(this TBuilder builder)
++        where TBuilder : IEndpointConventionBuilder
++    {
++        ArgumentNullException.ThrowIfNull(builder);
++        return builder.AddEndpointFilter(new FormRequestFilter());
++    }
++
++    private sealed class FormRequestFilter : IEndpointFilter
++    {
++        public async ValueTask<object?> InvokeAsync(
++            EndpointFilterInvocationContext context,
++            EndpointFilterDelegate next)
++        {
++            var http = context.HttpContext;
++
++            foreach (var request in context.Arguments.OfType<FormRequest>())
++            {
++                if (!await request.AuthorizeAsync(http))
++                {
++                    return Results.Problem(statusCode: StatusCodes.Status403Forbidden);
++                }
++
++                var errors = Validate(request, http.RequestServices);
++                if (errors.Count > 0)
++                {
++                    return Results.ValidationProblem(errors, statusCode: StatusCodes.Status422UnprocessableEntity);
++                }
++            }
++
++            return await next(context);
++        }
++
++        private static Dictionary<string, string[]> Validate(FormRequest request, IServiceProvider services)
++        {
++            var context = new ValidationContext(request, services, items: null);
++            var results = new List<ValidationResult>();
++
++            if (Validator.TryValidateObject(request, context, results, validateAllProperties: true))
++            {
++                results.AddRange(request.Rules(context).Where(result => result != ValidationResult.Success));
++            }
++
++            return results
++                .SelectMany(
++                    result => result.MemberNames.DefaultIfEmpty(string.Empty),
++                    (result, member) => (
++                        Member: JsonNamingPolicy.CamelCase.ConvertName(member),
++                        Message: result.ErrorMessage ?? "The value is invalid."))
++                .GroupBy(error => error.Member, error => error.Message)
++                .ToDictionary(group => group.Key, group => group.ToArray());
++        }
++    }
++}
+diff --git a/src/ProjectName.Validation/ProjectName.Validation.csproj b/src/ProjectName.Validation/ProjectName.Validation.csproj
+new file mode 100644
+index 0000000..d6ba623
+--- /dev/null
++++ b/src/ProjectName.Validation/ProjectName.Validation.csproj
+@@ -0,0 +1,10 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <PackageId>ProjectName.Validation</PackageId>
++    <Description>Request validation for the ProjectName framework.</Description>
++    <IsPackable>true</IsPackable>
++  </PropertyGroup>
++  <ItemGroup>
++    <FrameworkReference Include="Microsoft.AspNetCore.App" />
++  </ItemGroup>
++</Project>
+diff --git a/tests/ProjectName.Cli.Tests/ProjectName.Cli.Tests.csproj b/tests/ProjectName.Cli.Tests/ProjectName.Cli.Tests.csproj
+new file mode 100644
+index 0000000..ebc85ec
+--- /dev/null
++++ b/tests/ProjectName.Cli.Tests/ProjectName.Cli.Tests.csproj
+@@ -0,0 +1,12 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <IsPackable>false</IsPackable>
++    <IsTestProject>true</IsTestProject>
++  </PropertyGroup>
++  <ItemGroup>
++    <PackageReference Include="Microsoft.NET.Test.Sdk" />
++    <PackageReference Include="xunit" />
++    <PackageReference Include="xunit.runner.visualstudio" />
++    <ProjectReference Include="..\..\src\ProjectName.Cli\ProjectName.Cli.csproj" />
++  </ItemGroup>
++</Project>
+diff --git a/tests/ProjectName.Cli.Tests/ResourceGeneratorTests.cs b/tests/ProjectName.Cli.Tests/ResourceGeneratorTests.cs
+new file mode 100644
+index 0000000..c407a64
+--- /dev/null
++++ b/tests/ProjectName.Cli.Tests/ResourceGeneratorTests.cs
+@@ -0,0 +1,72 @@
++using Xunit;
++
++namespace ProjectName.Cli.Tests;
++
++public sealed class ResourceGeneratorTests : IDisposable
++{
++    private readonly string _root = Directory.CreateTempSubdirectory("resource-").FullName;
++
++    public void Dispose() => Directory.Delete(_root, recursive: true);
++
++    // The sample is compiled and tested, so matching it verifies the templates.
++    [Fact]
++    public void Generate_MatchesTheCompiledSample()
++    {
++        var created = ResourceGenerator.Generate(new ResourceOptions(
++            "Post", _root, "ProjectName.Web", Path.Combine(_root, "Tests"), "ProjectName.Hosting.Tests"));
++
++        var repository = RepositoryRoot();
++        Assert.Equal(5, created.Count);
++        foreach (var path in created)
++        {
++            var relative = Path.GetRelativePath(_root, path);
++            var expected = relative.StartsWith("Tests", StringComparison.Ordinal)
++                ? Path.Combine(repository, "tests", "ProjectName.Hosting.Tests", Path.GetFileName(path))
++                : Path.Combine(repository, "samples", "ProjectName.Web", relative);
++
++            Assert.Equal(File.ReadAllText(expected).ReplaceLineEndings("\n"), File.ReadAllText(path));
++        }
++    }
++
++    [Fact]
++    public void Generate_DoesNotOverwrite()
++    {
++        var options = new ResourceOptions("Post", _root, "App");
++        ResourceGenerator.Generate(options);
++
++        Assert.Throws<IOException>(() => ResourceGenerator.Generate(options));
++    }
++
++    [Theory]
++    [InlineData("post")]
++    [InlineData("../Post")]
++    [InlineData("Task")]
++    public void Run_RejectsUnusableNames(string name)
++    {
++        var exitCode = CliApplication.Run(
++            ["make:resource", name, "--project", _root], TextWriter.Null, TextWriter.Null);
++
++        Assert.Equal(1, exitCode);
++        Assert.Empty(Directory.EnumerateFileSystemEntries(_root));
++    }
++
++    [Theory]
++    [InlineData("Post", "posts")]
++    [InlineData("BlogPost", "blog-posts")]
++    [InlineData("Category", "categories")]
++    [InlineData("Box", "boxes")]
++    [InlineData("Day", "days")]
++    public void RouteFor_Pluralizes(string name, string route) =>
++        Assert.Equal(route, ResourceGenerator.RouteFor(name));
++
++    private static string RepositoryRoot()
++    {
++        var directory = new DirectoryInfo(AppContext.BaseDirectory);
++        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "ProjectName.slnx")))
++        {
++            directory = directory.Parent;
++        }
++
++        return directory?.FullName ?? throw new InvalidOperationException("Repository root not found.");
++    }
++}
+diff --git a/tests/ProjectName.Hosting.Tests/HttpBehaviorTests.cs b/tests/ProjectName.Hosting.Tests/HttpBehaviorTests.cs
+new file mode 100644
+index 0000000..6f59f41
+--- /dev/null
++++ b/tests/ProjectName.Hosting.Tests/HttpBehaviorTests.cs
+@@ -0,0 +1,145 @@
++using System.ComponentModel.DataAnnotations;
++using System.Net;
++using System.Net.Http.Json;
++using System.Text;
++using Microsoft.AspNetCore.Builder;
++using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.TestHost;
++using Microsoft.Extensions.DependencyInjection;
++using ProjectName.Http;
++using ProjectName.Routing;
++using ProjectName.Validation;
++using Xunit;
++
++namespace ProjectName.Hosting.Tests;
++
++public sealed class HttpBehaviorTests
++{
++    [Fact]
++    public async Task Create_RunsConfigurationBeforeBuild()
++    {
++        await using var app = ProjectNameApplication.Create([], builder => builder.Services.AddSingleton<Marker>());
++
++        Assert.NotNull(app.Services.GetService<Marker>());
++    }
++
++    [Theory]
++    [InlineData("/teapot", HttpStatusCode.Conflict, "Already exists.")]
++    [InlineData("/crash", HttpStatusCode.InternalServerError, "An unexpected error occurred.")]
++    [InlineData("/missing", HttpStatusCode.NotFound, "Not Found")]
++    public async Task Errors_AreReturnedAsProblemDetails(string path, HttpStatusCode status, string title)
++    {
++        await using var app = await StartAsync();
++        using var client = app.GetTestClient();
++
++        using var response = await client.GetAsync(path);
++        var body = await response.Content.ReadAsStringAsync();
++
++        Assert.Equal(status, response.StatusCode);
++        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
++        Assert.Contains(title, body);
++        Assert.DoesNotContain("secret detail", body);
++    }
++
++    [Fact]
++    public async Task MalformedBody_ReturnsBadRequest()
++    {
++        await using var app = await StartAsync();
++        using var client = app.GetTestClient();
++        using var content = new StringContent("{", Encoding.UTF8, "application/json");
++
++        using var response = await client.PostAsync("/bookings", content);
++
++        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
++    }
++
++    [Theory]
++    [InlineData(2, 1, true, HttpStatusCode.UnprocessableEntity)]
++    [InlineData(1, 2, false, HttpStatusCode.Forbidden)]
++    [InlineData(1, 2, true, HttpStatusCode.OK)]
++    public async Task FormRequest_IsAuthorizedAndValidated(int from, int to, bool allowed, HttpStatusCode expected)
++    {
++        await using var app = await StartAsync();
++        using var client = app.GetTestClient();
++
++        using var response = await client.PostAsJsonAsync("/bookings", new { from, to, allowed });
++
++        Assert.Equal(expected, response.StatusCode);
++    }
++
++    [Fact]
++    public async Task Middleware_RunsInRegistrationOrder()
++    {
++        await using var app = await StartAsync();
++        using var client = app.GetTestClient();
++
++        Assert.Equal("first,second", await client.GetStringAsync("/order"));
++    }
++
++    [Fact]
++    public async Task ListRoutes_IncludesGroupedResourceNames()
++    {
++        await using var app = ProjectNameApplication.Create(
++            [],
++            builder => builder.Services.AddScoped<Web.Controllers.PostController>()
++                .AddSingleton<Web.Models.PostStore>());
++        app.MapGroup("/api").MapResource<Web.Controllers.PostController, Web.Requests.PostRequest>("/posts");
++
++        var names = app.ListRoutes().Select(route => route.Name).ToArray();
++
++        Assert.Equal(5, names.Length);
++        Assert.Contains("posts.show", names);
++    }
++
++    private static async Task<WebApplication> StartAsync()
++    {
++        var app = ProjectNameApplication.Create([], builder =>
++        {
++            builder.WebHost.UseTestServer();
++            builder.Services.AddProjectNameHttp();
++        });
++
++        app.UseProjectNameHttp();
++        app.Use((context, next) =>
++        {
++            context.Items["order"] = "first";
++            return next(context);
++        });
++        app.Use((context, next) =>
++        {
++            context.Items["order"] += ",second";
++            return next(context);
++        });
++
++        app.MapGet("/order", (HttpContext context) => Results.Text((string)context.Items["order"]!));
++        app.MapGet("/teapot", IResult () => throw new HttpException(409, "Already exists."));
++        app.MapGet("/crash", IResult () => throw new InvalidOperationException("secret detail"));
++        app.MapPost("/bookings", (Booking booking) => Results.Ok()).WithFormRequests();
++
++        await app.StartAsync();
++        return app;
++    }
++
++    private sealed class Marker
++    {
++    }
++
++    public sealed class Booking : FormRequest
++    {
++        public int From { get; set; }
++
++        public int To { get; set; }
++
++        public bool Allowed { get; set; }
++
++        public override ValueTask<bool> AuthorizeAsync(HttpContext context) => ValueTask.FromResult(Allowed);
++
++        public override IEnumerable<ValidationResult> Rules(ValidationContext context)
++        {
++            if (To <= From)
++            {
++                yield return new ValidationResult("To must be after From.", [nameof(To)]);
++            }
++        }
++    }
++}
+diff --git a/tests/ProjectName.Hosting.Tests/PostResourceTests.cs b/tests/ProjectName.Hosting.Tests/PostResourceTests.cs
+new file mode 100644
+index 0000000..eb6806f
+--- /dev/null
++++ b/tests/ProjectName.Hosting.Tests/PostResourceTests.cs
+@@ -0,0 +1,42 @@
++using System.Net;
++using System.Net.Http.Json;
++using Microsoft.AspNetCore.Mvc.Testing;
++using Xunit;
++
++namespace ProjectName.Hosting.Tests;
++
++public sealed class PostResourceTests(WebApplicationFactory<Program> factory)
++    : IClassFixture<WebApplicationFactory<Program>>
++{
++    [Fact]
++    public async Task Resource_CanBeCreatedUpdatedAndDeleted()
++    {
++        using var client = factory.CreateClient();
++
++        using var created = await client.PostAsJsonAsync("/posts", new { name = "First" });
++        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
++        var location = created.Headers.Location;
++        Assert.NotNull(location);
++
++        using var updated = await client.PutAsJsonAsync(location, new { name = "Second" });
++        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
++        Assert.Contains("Second", await client.GetStringAsync(location));
++
++        using var deleted = await client.DeleteAsync(location);
++        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
++
++        using var missing = await client.GetAsync(location);
++        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
++    }
++
++    [Fact]
++    public async Task Store_RejectsInvalidInput()
++    {
++        using var client = factory.CreateClient();
++
++        using var response = await client.PostAsJsonAsync("/posts", new { name = "" });
++
++        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
++        Assert.Contains("\"name\"", await response.Content.ReadAsStringAsync());
++    }
++}
+-- 
+2.43.0
+
