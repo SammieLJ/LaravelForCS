@@ -1,0 +1,11 @@
+using System.ComponentModel.DataAnnotations;
+using ProjectName.Validation;
+
+namespace {{Namespace}}.Requests;
+
+public sealed class {{Name}}Request : FormRequest
+{
+    [Required]
+    [StringLength(120, MinimumLength = 2)]
+    public string Name { get; set; } = string.Empty;
+}

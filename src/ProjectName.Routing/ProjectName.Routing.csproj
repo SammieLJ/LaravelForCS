@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>ProjectName.Routing</PackageId>
+    <Description>Resource routing for the ProjectName framework.</Description>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\ProjectName.Validation\ProjectName.Validation.csproj" />
+  </ItemGroup>
+</Project>

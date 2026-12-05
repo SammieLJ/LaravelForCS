@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <PackageId>ProjectName.Cli</PackageId>
+    <Description>Developer commands for the ProjectName framework.</Description>
+    <IsPackable>true</IsPackable>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>projectname</ToolCommandName>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Templates\*.template" LogicalName="%(Filename)" WithCulture="false" />
+  </ItemGroup>
+</Project>

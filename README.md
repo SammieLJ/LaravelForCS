@@ -10,24 +10,18 @@ ProjectName is an independent, modular .NET web framework project exploring a pr
 
 ## Current proof of life
 
-The sample uses the framework hosting entry point and maps `GET /`:
-
-```csharp
-using ProjectName.Hosting;
-
-var app = ProjectNameApplication.Create(args);
-app.MapGet("/", () => "Hello from ProjectName!");
-app.Run();
-```
-
-Run it with `dotnet run --project samples/ProjectName.Web`. The root endpoint returns `Hello from ProjectName!`.
+The sample serves `GET /` and a `/posts` resource with validation. Run it with `dotnet run --project samples/ProjectName.Web`. See [HTTP, routing, validation and generators](docs/http-and-routing.md).
 
 ## Repository map
 
 - `src/ProjectName.Abstractions` — stable contracts shared by framework modules.
 - `src/ProjectName.Hosting` — ASP.NET Core integration and application bootstrap.
+- `src/ProjectName.Http` — error response policy.
+- `src/ProjectName.Routing` — resource routes and route inspection.
+- `src/ProjectName.Validation` — form requests.
+- `src/ProjectName.Cli` — resource generator.
 - `samples/ProjectName.Web` — minimal runnable example.
-- `tests/ProjectName.Hosting.Tests` — hosting behavior tests.
+- `tests/` — integration and generator tests.
 - `docs/tasks` — ten implementation specifications for foundation sprint 1.
 - `docs/decisions` — architecture decision records.
 
