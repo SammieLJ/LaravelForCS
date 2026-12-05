@@ -1,6 +1,6 @@
 # ADR 0003: Add HTTP, routing, validation and CLI packages
 
-- **Status:** Proposed (awaiting project owner approval)
+- **Status:** Accepted
 - **Date:** 2026-12-05
 
 ## Decision
