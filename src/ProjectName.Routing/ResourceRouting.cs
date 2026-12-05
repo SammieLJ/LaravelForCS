@@ -32,27 +32,29 @@ public static class ResourceRouting
 
         var group = routes.MapGroup(prefix).WithFormRequests();
 
-        group.MapGet("/", ([FromServices] TController controller, CancellationToken token) =>
-            controller.Index(token))
-            .WithName($"{name}.index");
+        // The handlers are declared as Delegate variables because the ASP.NET Core route handler
+        // analyzer throws (AD0001) on inline lambdas that use these generic type parameters.
+        Delegate index = ([FromServices] TController controller, CancellationToken token) =>
+            controller.Index(token);
 
-        group.MapGet("/{id:int}", (int id, [FromServices] TController controller, CancellationToken token) =>
-            controller.Show(id, token))
-            .WithName($"{name}.show");
+        Delegate show = (int id, [FromServices] TController controller, CancellationToken token) =>
+            controller.Show(id, token);
 
-        group.MapPost("/", ([FromBody] TInput input, [FromServices] TController controller, CancellationToken token) =>
-            controller.Store(input, token))
-            .WithName($"{name}.store");
+        Delegate store = ([FromBody] TInput input, [FromServices] TController controller, CancellationToken token) =>
+            controller.Store(input, token);
 
-        group.MapPut(
-            "/{id:int}",
+        Delegate update =
             (int id, [FromBody] TInput input, [FromServices] TController controller, CancellationToken token) =>
-                controller.Update(id, input, token))
-            .WithName($"{name}.update");
+                controller.Update(id, input, token);
 
-        group.MapDelete("/{id:int}", (int id, [FromServices] TController controller, CancellationToken token) =>
-            controller.Destroy(id, token))
-            .WithName($"{name}.destroy");
+        Delegate destroy = (int id, [FromServices] TController controller, CancellationToken token) =>
+            controller.Destroy(id, token);
+
+        group.MapGet("/", index).WithName($"{name}.index");
+        group.MapGet("/{id:int}", show).WithName($"{name}.show");
+        group.MapPost("/", store).WithName($"{name}.store");
+        group.MapPut("/{id:int}", update).WithName($"{name}.update");
+        group.MapDelete("/{id:int}", destroy).WithName($"{name}.destroy");
 
         return group;
     }
