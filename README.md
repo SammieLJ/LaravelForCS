@@ -20,6 +20,7 @@ The sample serves `GET /` and a `/posts` resource with validation. Run it with `
 - `src/ProjectName.Routing` — resource routes and route inspection.
 - `src/ProjectName.Validation` — form requests.
 - `src/ProjectName.Cli` — resource generator.
+- `src/ProjectName.Data` — [Entity Framework Core conventions](docs/data.md).
 - `samples/ProjectName.Web` — minimal runnable example.
 - `tests/` — integration and generator tests.
 - `docs/tasks` — ten implementation specifications for foundation sprint 1.

@@ -30,7 +30,7 @@ public static partial class ResourceGenerator
         var files = new List<(string Template, string Path)>
         {
             ("Model", Path.Combine(options.ProjectDirectory, "Models", $"{name}.cs")),
-            ("Store", Path.Combine(options.ProjectDirectory, "Models", $"{name}Store.cs")),
+            ("Configuration", Path.Combine(options.ProjectDirectory, "Data", $"{name}Configuration.cs")),
             ("Request", Path.Combine(options.ProjectDirectory, "Requests", $"{name}Request.cs")),
             ("Controller", Path.Combine(options.ProjectDirectory, "Controllers", $"{name}Controller.cs")),
         };
@@ -49,6 +49,13 @@ public static partial class ResourceGenerator
         if (existing.Path is not null)
         {
             throw new IOException($"'{existing.Path}' already exists.");
+        }
+
+        // The context is shared by all resources, so it is only created when missing.
+        var context = Path.Combine(options.ProjectDirectory, "Data", "AppDbContext.cs");
+        if (!File.Exists(context))
+        {
+            files.Add(("Context", context));
         }
 
         foreach (var file in files)

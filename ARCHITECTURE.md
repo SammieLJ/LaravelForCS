@@ -53,7 +53,7 @@ The framework will not implement a database engine. A future Eloquent-inspired f
 
 ## Current vertical slice
 
-`ProjectName.Hosting` exposes `CreateBuilder` and `Create`, based on the standard `WebApplication`. HTTP error handling, resource routing, form requests and a resource generator are provisional additions; see `docs/decisions/0003-http-routing-validation-cli.md`.
+`ProjectName.Hosting` exposes `CreateBuilder` and `Create`, based on the standard `WebApplication`. HTTP error handling, resource routing, form requests and a resource generator are provisional additions; see `docs/decisions/0003-http-routing-validation-cli.md`. Data conventions are described in `docs/decisions/0004-data-foundation.md`.
 
 ## Quality attributes
 

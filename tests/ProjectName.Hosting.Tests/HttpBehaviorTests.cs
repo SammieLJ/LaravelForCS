@@ -81,8 +81,7 @@ public sealed class HttpBehaviorTests
     {
         await using var app = ProjectNameApplication.Create(
             [],
-            builder => builder.Services.AddScoped<Web.Controllers.PostController>()
-                .AddSingleton<Web.Models.PostStore>());
+            builder => builder.Services.AddScoped<Web.Controllers.PostController>());
         app.MapGroup("/api").MapResource<Web.Controllers.PostController, Web.Requests.PostRequest>("/posts");
 
         var names = app.ListRoutes().Select(route => route.Name).ToArray();

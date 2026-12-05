@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/ProjectName.Data/ProjectName.Data.csproj" />
     <Project Path="src/ProjectName.Validation/ProjectName.Validation.csproj" />
     <Project Path="src/ProjectName.Routing/ProjectName.Routing.csproj" />
     <Project Path="src/ProjectName.Http/ProjectName.Http.csproj" />
@@ -11,6 +12,7 @@
     <Project Path="samples/ProjectName.Web/ProjectName.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/ProjectName.Data.Tests/ProjectName.Data.Tests.csproj" />
     <Project Path="tests/ProjectName.Cli.Tests/ProjectName.Cli.Tests.csproj" />
     <Project Path="tests/ProjectName.Hosting.Tests/ProjectName.Hosting.Tests.csproj" />
   </Folder>

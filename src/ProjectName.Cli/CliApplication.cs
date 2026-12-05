@@ -60,12 +60,14 @@ public static class CliApplication
 
         var name = options.Name;
         output.WriteLine();
-        output.WriteLine("Add to Program.cs, before Build():");
-        output.WriteLine($"  builder.Services.AddSingleton<{options.Namespace}.Models.{name}Store>();");
+        output.WriteLine("Add to Program.cs, before Build() (register the context only once):");
+        output.WriteLine(
+            $"  builder.Services.AddProjectNameData<{options.Namespace}.Data.AppDbContext>((options, connectionString) => options.UseSqlite(connectionString));");
         output.WriteLine($"  builder.Services.AddScoped<{options.Namespace}.Controllers.{name}Controller>();");
         output.WriteLine("After Build():");
         output.WriteLine(
             $"  app.MapResource<{options.Namespace}.Controllers.{name}Controller, {options.Namespace}.Requests.{name}Request>(\"/{ResourceGenerator.RouteFor(name)}\");");
+        output.WriteLine("Then add a migration. See docs/data.md.");
         return 0;
     }
 
