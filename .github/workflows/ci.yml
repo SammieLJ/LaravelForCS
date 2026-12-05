@@ -11,6 +11,19 @@ permissions:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          # Throwaway server that exists only for this job.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -23,7 +36,16 @@ jobs:
       - name: Build
         run: dotnet build ProjectName.slnx --configuration Release --no-restore
       - name: Test
+        env:
+          PROJECTNAME_TEST_POSTGRES: Host=127.0.0.1;Port=5432;Username=postgres
         run: dotnet test ProjectName.slnx --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
+      - name: Smoke test the sample
+        run: |
+          dotnet run --project samples/ProjectName.Web --configuration Release --no-build -- --urls http://127.0.0.1:5099 &
+          app=$!
+          trap 'kill $app' EXIT
+          curl --silent --fail --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:5099/posts
+          curl --silent --fail --request POST --header 'Content-Type: application/json' --data '{"name":"Smoke"}' http://127.0.0.1:5099/posts
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

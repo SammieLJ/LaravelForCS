@@ -1,3 +1,8 @@
 namespace ProjectName.Web.Models;
 
-public sealed record Post(int Id, string Name);
+public sealed class Post
+{
+    public int Id { get; set; }
+
+    public required string Name { get; set; }
+}

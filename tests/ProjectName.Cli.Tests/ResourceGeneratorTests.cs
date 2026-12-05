@@ -16,7 +16,7 @@ public sealed class ResourceGeneratorTests : IDisposable
             "Post", _root, "ProjectName.Web", Path.Combine(_root, "Tests"), "ProjectName.Hosting.Tests"));
 
         var repository = RepositoryRoot();
-        Assert.Equal(5, created.Count);
+        Assert.Equal(6, created.Count);
         foreach (var path in created)
         {
             var relative = Path.GetRelativePath(_root, path);
@@ -35,6 +35,16 @@ public sealed class ResourceGeneratorTests : IDisposable
         ResourceGenerator.Generate(options);
 
         Assert.Throws<IOException>(() => ResourceGenerator.Generate(options));
+    }
+
+    [Fact]
+    public void Generate_ReusesTheExistingContext()
+    {
+        ResourceGenerator.Generate(new ResourceOptions("Post", _root, "App"));
+
+        var created = ResourceGenerator.Generate(new ResourceOptions("Tag", _root, "App"));
+
+        Assert.DoesNotContain(created, path => path.EndsWith("AppDbContext.cs", StringComparison.Ordinal));
     }
 
     [Theory]

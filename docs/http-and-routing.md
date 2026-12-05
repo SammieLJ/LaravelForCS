@@ -5,7 +5,8 @@
 ```csharp
 var builder = ProjectNameApplication.CreateBuilder(args);
 builder.Services.AddProjectNameHttp();
-builder.Services.AddSingleton<PostStore>();
+builder.Services.AddProjectNameData<AppDbContext>(
+    (options, connectionString) => options.UseSqlite(connectionString));
 builder.Services.AddScoped<PostController>();
 
 var app = builder.Build();
@@ -46,6 +47,7 @@ dotnet run --project src/ProjectName.Cli -- make:resource BlogPost \
   --tests tests/ProjectName.Hosting.Tests
 ```
 
-The command creates a model, an in-memory store, a form request, a controller and tests, and prints
-the registration lines for `Program.cs`. The generated tests pass after those lines are added.
-Existing files are never overwritten.
+The command creates a model, an entity configuration, a form request, a controller, tests and, when
+missing, `Data/AppDbContext.cs`. It prints the registration lines for `Program.cs`. The project needs
+`ProjectName.Data` and the SQLite provider. The generated tests also expect the sample's
+`Database:EnsureCreated` startup block. Existing files are never overwritten. See [data access](data.md).

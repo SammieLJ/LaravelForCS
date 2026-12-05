@@ -10,7 +10,7 @@ ProjectName is an independent, modular .NET web framework project exploring a pr
 
 ## Current proof of life
 
-The sample serves `GET /` and a `/posts` resource with validation. Run it with `dotnet run --project samples/ProjectName.Web`. See [HTTP, routing, validation and generators](docs/http-and-routing.md).
+The sample serves `GET /` and a `/posts` resource with validation. Run it with `dotnet run --project samples/ProjectName.Web`. It listens on `http://localhost:5199`; to use another port, append `--no-launch-profile -- --urls http://localhost:PORT`. See [HTTP, routing, validation and generators](docs/http-and-routing.md).
 
 ## Repository map
 
@@ -20,6 +20,7 @@ The sample serves `GET /` and a `/posts` resource with validation. Run it with `
 - `src/ProjectName.Routing` — resource routes and route inspection.
 - `src/ProjectName.Validation` — form requests.
 - `src/ProjectName.Cli` — resource generator.
+- `src/ProjectName.Data` — [Entity Framework Core conventions](docs/data.md).
 - `samples/ProjectName.Web` — minimal runnable example.
 - `tests/` — integration and generator tests.
 - `docs/tasks` — ten implementation specifications for foundation sprint 1.

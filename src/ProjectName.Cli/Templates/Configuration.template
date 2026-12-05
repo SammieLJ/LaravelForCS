@@ -1,0 +1,13 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using {{Namespace}}.Models;
+
+namespace {{Namespace}}.Data;
+
+public sealed class {{Name}}Configuration : IEntityTypeConfiguration<{{Name}}>
+{
+    public void Configure(EntityTypeBuilder<{{Name}}> builder)
+    {
+        builder.Property(item => item.Name).HasMaxLength(120);
+    }
+}

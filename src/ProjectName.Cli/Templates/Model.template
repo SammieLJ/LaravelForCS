@@ -1,3 +1,8 @@
 namespace {{Namespace}}.Models;
 
-public sealed record {{Name}}(int Id, string Name);
+public sealed class {{Name}}
+{
+    public int Id { get; set; }
+
+    public required string Name { get; set; }
+}
