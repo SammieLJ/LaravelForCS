@@ -1,6 +1,6 @@
 # ADR 0004: Data foundation on Entity Framework Core
 
-- **Status:** Proposed (awaiting project owner approval)
+- **Status:** Accepted
 - **Date:** 2026-12-05
 
 ## Decision
