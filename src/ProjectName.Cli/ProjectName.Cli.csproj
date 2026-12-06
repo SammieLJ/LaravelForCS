@@ -8,6 +8,9 @@
     <ToolCommandName>projectname</ToolCommandName>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="ProjectName.Cli.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="Templates\*.template" LogicalName="%(Filename)" WithCulture="false" />
   </ItemGroup>
 </Project>

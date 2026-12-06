@@ -40,6 +40,7 @@ public static class ProjectNameApplication
     {
         ArgumentNullException.ThrowIfNull(services);
         services.TryAddSingleton<IProjectNameService, ProjectNameServiceMarker>();
+        services.AddHostedService<RouteListHostedService>();
         return services;
     }
 
