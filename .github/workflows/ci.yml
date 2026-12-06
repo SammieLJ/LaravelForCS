@@ -53,3 +53,38 @@ jobs:
           name: test-results
           path: '**/TestResults/*.trx'
           if-no-files-found: ignore
+
+  tool-install:
+    # Proves the CLI packs as a dotnet tool and that its embedded templates work once installed.
+    name: tool-install (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Pack the CLI
+        run: dotnet pack src/ProjectName.Cli/ProjectName.Cli.csproj --configuration Release --output "$RUNNER_TEMP/packages"
+      - name: Install the tool
+        run: dotnet tool install ProjectName.Cli --tool-path "$RUNNER_TEMP/tool" --add-source "$RUNNER_TEMP/packages"
+      - name: List commands
+        run: |
+          export PATH="$RUNNER_TEMP/tool:$PATH"
+          projectname list | tee list.txt
+          grep --quiet 'make:resource' list.txt
+      - name: Generate a resource with the installed tool
+        run: |
+          export PATH="$RUNNER_TEMP/tool:$PATH"
+          mkdir "$RUNNER_TEMP/app"
+          projectname make:resource Post --project "$RUNNER_TEMP/app" --namespace App
+          test -f "$RUNNER_TEMP/app/Controllers/PostController.cs"
+          test -f "$RUNNER_TEMP/app/Data/AppDbContext.cs"
