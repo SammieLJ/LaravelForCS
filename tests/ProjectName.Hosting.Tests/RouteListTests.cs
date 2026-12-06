@@ -30,8 +30,15 @@ public sealed class RouteListTests : IDisposable
                 builder.UseSetting("ConnectionStrings:Default", $"Data Source={_database};Pooling=False");
             });
 
-        // Creating the client starts the host, which runs the hook.
-        using var client = factory.CreateClient();
+        // Creating the client starts the host, which runs the hook. The hook then stops the application on purpose,
+        // so the factory can find its host already disposed. The file is written before that happens.
+        try
+        {
+            using var client = factory.CreateClient();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
 
         using var document = JsonDocument.Parse(File.ReadAllText(_file));
         var routes = document.RootElement.EnumerateArray().ToArray();
