@@ -23,6 +23,19 @@ Run `projectname list` for all commands and `projectname <command> --help` for o
 |---|---|
 | `list` | Lists the available commands. |
 | `make:resource` | Generates a model, request, controller and configuration for a resource. |
+| `route:list` | Lists the routes of an application. Runs the application's startup code. |
 
 CI packs and installs the tool on Linux and Windows and generates a resource with it, so the embedded
 templates are verified from the installed package.
+
+## route:list
+
+```bash
+projectname route:list --project samples/ProjectName.Web
+projectname route:list --project samples/ProjectName.Web --json --no-build
+```
+
+The command starts the application with `dotnet run` on a random local port, so the application's startup code
+runs. Options: `--json` for machine-readable output, `--no-build` to skip the build, `--timeout <seconds>`
+(default 60). The application must be created with `ProjectNameApplication.CreateBuilder`. See
+`docs/decisions/0005-route-list.md`.
