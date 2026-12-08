@@ -15,6 +15,10 @@ public sealed class CommandRegistry
         var registry = new CommandRegistry();
         registry.Register(new ListCommand(registry));
         registry.Register(new MakeResourceCommand());
+        registry.Register(new MakeModelCommand());
+        registry.Register(new MakeRequestCommand());
+        registry.Register(new MakeControllerCommand());
+        registry.Register(new MakeTestCommand());
         registry.Register(new RouteListCommand());
         return registry;
     }
