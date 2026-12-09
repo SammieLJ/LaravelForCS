@@ -27,6 +27,8 @@ Run `projectname list` for all commands and `projectname <command> --help` for o
 | `make:request` | Generates a form request with validation rules. |
 | `make:controller` | Generates a resource controller. |
 | `make:test` | Generates integration tests for a resource. |
+| `make:migration` | Adds a migration (runs `dotnet ef migrations add`). |
+| `migrate` | Applies pending migrations (runs `dotnet ef database update`). |
 | `route:list` | Lists the routes of an application. Runs the application's startup code. |
 
 CI packs and installs the tool on Linux and Windows and generates a resource with it, so the embedded
@@ -54,6 +56,25 @@ projectname make:test Post --tests tests/App.Tests
 - Every command prints the lines to add to `Program.cs`. The tool does not edit your code.
 - The generated controller and tests expect the model, request and route name `Name`, `NameRequest` and the
   plural kebab-case route (`BlogPost` becomes `/blog-posts`), as `make:resource` does.
+
+## Migrations
+
+Migrations stay with Entity Framework Core (ADR 0004). These commands only wrap `dotnet ef`:
+
+```bash
+dotnet tool install --global dotnet-ef        # once
+projectname make:migration CreatePosts --project src/App
+projectname migrate --project src/App
+```
+
+- `--project` is a project directory or a `.csproj` file. Optional: `--context <name>` when the project has
+  several contexts, and `--no-build` to skip the build.
+- The migration name must be PascalCase letters and digits, because it becomes a class name.
+- If `dotnet-ef` is missing, the command prints the install command and stops. The project also needs a
+  reference to `Microsoft.EntityFrameworkCore.Design` (see `docs/data.md`).
+- The commands run in the project's directory, show the output of `dotnet ef` and return 0 or 1.
+- Review each migration before you apply it. `migrate` changes the database named by the project's
+  configuration, so check the connection string first.
 
 ## route:list
 

@@ -20,6 +20,8 @@ public sealed class CommandRegistry
         registry.Register(new MakeControllerCommand());
         registry.Register(new MakeTestCommand());
         registry.Register(new RouteListCommand());
+        registry.Register(new MakeMigrationCommand());
+        registry.Register(new MigrateCommand());
         return registry;
     }
 
