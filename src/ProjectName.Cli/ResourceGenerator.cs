@@ -7,11 +7,32 @@ public static partial class ResourceGenerator
 {
     private static readonly string[] ReservedNames = ["Program", "Results", "Task"];
 
-    /// <summary>Writes the resource files. Nothing is written when any target already exists.</summary>
+    /// <summary>Writes all the resource files. Nothing is written when any target already exists.</summary>
+    /// <remarks>The test file is written only when a test directory is given.</remarks>
     /// <returns>The paths of the created files.</returns>
     public static IReadOnlyList<string> Generate(ResourceOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
+
+        return Generate(
+            options,
+            options.TestDirectory is null ? ResourceParts.All & ~ResourceParts.Test : ResourceParts.All);
+    }
+
+    /// <summary>Writes the selected parts of a resource. Nothing is written when any target already exists.</summary>
+    /// <remarks>
+    /// <see cref="ResourceParts.Model"/> also writes the entity configuration that registers the model with the
+    /// context. The shared <c>AppDbContext</c> is written with the model or the controller when it is missing.
+    /// </remarks>
+    /// <returns>The paths of the created files.</returns>
+    public static IReadOnlyList<string> Generate(ResourceOptions options, ResourceParts parts)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+
+        if (parts == 0 || (parts & ~ResourceParts.All) != 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(parts), parts, "Select at least one valid part.");
+        }
 
         if (!NamePattern().IsMatch(options.Name) || ReservedNames.Contains(options.Name))
         {
@@ -27,16 +48,31 @@ public static partial class ResourceGenerator
         }
 
         var name = options.Name;
-        var files = new List<(string Template, string Path)>
-        {
-            ("Model", Path.Combine(options.ProjectDirectory, "Models", $"{name}.cs")),
-            ("Configuration", Path.Combine(options.ProjectDirectory, "Data", $"{name}Configuration.cs")),
-            ("Request", Path.Combine(options.ProjectDirectory, "Requests", $"{name}Request.cs")),
-            ("Controller", Path.Combine(options.ProjectDirectory, "Controllers", $"{name}Controller.cs")),
-        };
+        var files = new List<(string Template, string Path)>();
 
-        if (options.TestDirectory is not null)
+        if (parts.HasFlag(ResourceParts.Model))
         {
+            files.Add(("Model", Path.Combine(options.ProjectDirectory, "Models", $"{name}.cs")));
+            files.Add(("Configuration", Path.Combine(options.ProjectDirectory, "Data", $"{name}Configuration.cs")));
+        }
+
+        if (parts.HasFlag(ResourceParts.Request))
+        {
+            files.Add(("Request", Path.Combine(options.ProjectDirectory, "Requests", $"{name}Request.cs")));
+        }
+
+        if (parts.HasFlag(ResourceParts.Controller))
+        {
+            files.Add(("Controller", Path.Combine(options.ProjectDirectory, "Controllers", $"{name}Controller.cs")));
+        }
+
+        if (parts.HasFlag(ResourceParts.Test))
+        {
+            if (options.TestDirectory is null)
+            {
+                throw new ArgumentException("A test directory is required for the test.");
+            }
+
             if (options.TestNamespace is null)
             {
                 throw new ArgumentException("A test namespace is required with a test directory.");
@@ -53,7 +89,7 @@ public static partial class ResourceGenerator
 
         // The context is shared by all resources, so it is only created when missing.
         var context = Path.Combine(options.ProjectDirectory, "Data", "AppDbContext.cs");
-        if (!File.Exists(context))
+        if ((parts.HasFlag(ResourceParts.Model) || parts.HasFlag(ResourceParts.Controller)) && !File.Exists(context))
         {
             files.Add(("Context", context));
         }
@@ -115,3 +151,23 @@ public sealed record ResourceOptions(
     string Namespace,
     string? TestDirectory = null,
     string? TestNamespace = null);
+
+/// <summary>The files of a resource that can be generated separately.</summary>
+[Flags]
+public enum ResourceParts
+{
+    /// <summary>The model and its entity configuration.</summary>
+    Model = 1,
+
+    /// <summary>The form request.</summary>
+    Request = 2,
+
+    /// <summary>The controller.</summary>
+    Controller = 4,
+
+    /// <summary>The integration tests.</summary>
+    Test = 8,
+
+    /// <summary>All parts.</summary>
+    All = Model | Request | Controller | Test,
+}
