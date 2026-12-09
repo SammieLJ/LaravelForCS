@@ -10,7 +10,9 @@ Status: proposal for review. Not built or tested (no .NET SDK was available when
 - Rename in ONE mechanical change (namespaces, csproj, slnx, folders, package IDs, templates, docs) in its own PR, only once the name is accepted. Do not mix it with feature work.
 - Same for the CLI name: "artisan" is a Laravel term. Proposed neutral command: `sharp` (e.g. `sharp make:resource Post`).
 
-## ADR 0005 (draft): CLI as a .NET global/local tool
+## ADR 0006 (draft): CLI as a .NET global/local tool
+
+(`docs/decisions/0005-route-list.md` already took number 0005 for the route:list approach. This draft is not written as an ADR file yet; DEV-02 and DEV-05 already follow it.)
 
 - **Decision:** `ProjectName.Cli` becomes a `dotnet tool` (`PackAsTool`) with a small internal command framework: command registry, `list`, per-command `--help`, consistent exit codes. No third-party dependency at first; revisit System.CommandLine only if parsing grows.
 - Existing `make:resource` moves into this framework unchanged in behaviour.
