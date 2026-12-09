@@ -31,9 +31,22 @@ This roadmap is directional, not a release promise. Estimates from the originati
 
 ## Sprint 4 — Developer tooling
 
-- CLI and project template.
-- Route listing and code generators based on stable APIs.
-- Sample CRUD application and onboarding guide.
+Status: in progress. Plan and task list: `docs/sprint-4-developer-tooling.md`.
+
+Done:
+
+- CLI command framework with `list` and `--help`, packaged as a .NET tool and installed in CI on Linux and Windows.
+- `route:list` (ADR 0005): runs the application and reads a route dump.
+- Generators `make:resource`, `make:model`, `make:request`, `make:controller` and `make:test`.
+- `make:migration` and `migrate` as wrappers over `dotnet ef`. Not yet tried against a real `dotnet ef`;
+  the tests use a fake process runner.
+
+Still open:
+
+- Project template and `new` command (DEV-06).
+- Sample CRUD application created with the CLI (DEV-07).
+- Onboarding guide and CI for the whole CLI on Linux and Windows (DEV-08).
+- Command and tool name: the tool is called `projectname` until the project name is decided.
 
 ## Sprint 5 — Application essentials
 
