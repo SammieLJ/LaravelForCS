@@ -53,8 +53,11 @@ trying things out; switch `Database:EnsureCreated` off and use migrations for da
   framework packages are not published yet, so this is how to use it today.
 - `--framework-version <version>` writes package references instead, for when the packages are published or
   available from a local source. Without either option the version of the tool is used.
+- The project references `Microsoft.EntityFrameworkCore.Design`, so `make:migration` works without further edits.
+- `samples/Blog` is an application made this way, with a second resource and tests. See its README.
 - Nothing is written into a directory that already has files in it.
-- CI creates an application this way on Linux and Windows, builds it, and on Linux starts it and calls `/posts`.
+- CI creates an application this way on Linux and Windows and builds it. It also adds a resource, runs
+  `make:migration` and `migrate` with a real `dotnet ef`, and on Linux starts the application and calls it.
 - A `dotnet new` template pack is not provided yet; `new` is the supported way.
 
 ## Generators

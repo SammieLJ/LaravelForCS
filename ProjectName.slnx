@@ -10,10 +10,12 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/ProjectName.Web/ProjectName.Web.csproj" />
+    <Project Path="samples/Blog/Blog.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ProjectName.Data.Tests/ProjectName.Data.Tests.csproj" />
     <Project Path="tests/ProjectName.Cli.Tests/ProjectName.Cli.Tests.csproj" />
     <Project Path="tests/ProjectName.Hosting.Tests/ProjectName.Hosting.Tests.csproj" />
+    <Project Path="tests/Blog.Tests/Blog.Tests.csproj" />
   </Folder>
 </Solution>
