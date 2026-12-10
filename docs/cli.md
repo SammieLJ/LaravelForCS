@@ -53,8 +53,11 @@ trying things out; switch `Database:EnsureCreated` off and use migrations for da
   framework packages are not published yet, so this is how to use it today.
 - `--framework-version <version>` writes package references instead, for when the packages are published or
   available from a local source. Without either option the version of the tool is used.
+- The project references `Microsoft.EntityFrameworkCore.Design`, so `make:migration` works without further edits.
+- `samples/Blog` is an application made this way, with a second resource and tests. See its README.
 - Nothing is written into a directory that already has files in it.
-- CI creates an application this way on Linux and Windows, builds it, and on Linux starts it and calls `/posts`.
+- CI creates an application this way on Linux and Windows and builds it. It also adds a resource, runs
+  `make:migration` and `migrate` with a real `dotnet ef`, and on Linux starts the application and calls it.
 - A `dotnet new` template pack is not provided yet; `new` is the supported way.
 
 ## Generators
@@ -95,7 +98,9 @@ projectname migrate --project src/App
 - The migration name must be PascalCase letters and digits, because it becomes a class name.
 - If `dotnet-ef` is missing, the command prints the install command and stops. The project also needs a
   reference to `Microsoft.EntityFrameworkCore.Design` (see `docs/data.md`).
-- The commands run in the project's directory, show the output of `dotnet ef` and return 0 or 1.
+- Unless you pass `--no-build`, the project is built first (which also restores its packages, as `dotnet ef`
+  needs on a new project), then `dotnet ef` runs with `--no-build`.
+- The commands run in the project's directory, show the output of `dotnet build` and `dotnet ef` and return 0 or 1.
 - Review each migration before you apply it. `migrate` changes the database named by the project's
   configuration, so check the connection string first.
 

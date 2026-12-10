@@ -101,3 +101,28 @@ jobs:
           trap 'kill $app' EXIT
           curl --silent --fail --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:5098/posts
           curl --silent --fail --request POST --header 'Content-Type: application/json' --data '{"name":"Smoke"}' http://127.0.0.1:5098/posts
+      - name: End to end with migrations (new, make:resource, make:migration, migrate)
+        run: |
+          export PATH="$RUNNER_TEMP/tool:$PATH"
+          dotnet tool install dotnet-ef --version 10.0.13 --tool-path "$RUNNER_TEMP/tool"
+          projectname new Shop --output "$RUNNER_TEMP/apps" --framework-path "$GITHUB_WORKSPACE"
+          cd "$RUNNER_TEMP/apps/Shop"
+          projectname make:resource Category --project .
+          sed -i 's|^builder.Services.AddScoped<PostController>();|&\nbuilder.Services.AddScoped<CategoryController>();|' Program.cs
+          sed -i 's|^app.MapResource<PostController, PostRequest>("/posts");|&\napp.MapResource<CategoryController, CategoryRequest>("/categories");|' Program.cs
+          projectname make:migration Initial --project .
+          ls Migrations
+          test -n "$(ls Migrations/*_Initial.cs)"
+          projectname migrate --project .
+          test -f app.db
+      - name: Run the migrated application
+        if: runner.os == 'Linux'
+        run: |
+          cd "$RUNNER_TEMP/apps/Shop"
+          # The schema comes from the migration, so the sample's EnsureCreated switch is off.
+          Database__EnsureCreated=false dotnet run --project Shop.csproj -- --urls http://127.0.0.1:5097 &
+          app=$!
+          trap 'kill $app' EXIT
+          curl --silent --fail --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:5097/posts
+          curl --silent --fail --request POST --header 'Content-Type: application/json' --data '{"name":"Smoke"}' http://127.0.0.1:5097/categories
+          curl --silent --fail http://127.0.0.1:5097/categories

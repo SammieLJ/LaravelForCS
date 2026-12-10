@@ -62,6 +62,7 @@ public sealed class NewCommandTests : IDisposable
 
         Assert.DoesNotContain("ProjectReference", project, StringComparison.Ordinal);
         Assert.Contains("Microsoft.EntityFrameworkCore.Sqlite", project, StringComparison.Ordinal);
+        Assert.Contains("Microsoft.EntityFrameworkCore.Design", project, StringComparison.Ordinal);
         Assert.DoesNotContain("\r", project, StringComparison.Ordinal);
     }
 
