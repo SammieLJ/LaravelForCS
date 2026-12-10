@@ -104,6 +104,19 @@ public abstract class EfCommand : ICommand
             return 1;
         }
 
+        // dotnet ef needs restored packages even to read the project. A new project has none yet, so the project
+        // is built here (which restores it) and dotnet ef is told not to build it again.
+        if (build)
+        {
+            var built = _runner.Run(
+                "dotnet", ["build", Path.GetFullPath(project), "--nologo"], directory, output, error);
+            if (built is not 0)
+            {
+                error.WriteLine("The project could not be built, so dotnet ef was not run.");
+                return 1;
+            }
+        }
+
         var efArguments = new List<string> { "ef" };
         efArguments.AddRange(EfArguments(name));
         efArguments.Add("--project");
@@ -114,10 +127,7 @@ public abstract class EfCommand : ICommand
             efArguments.Add(context);
         }
 
-        if (!build)
-        {
-            efArguments.Add("--no-build");
-        }
+        efArguments.Add("--no-build");
 
         var exitCode = _runner.Run("dotnet", efArguments, directory, output, error);
         if (exitCode is null)

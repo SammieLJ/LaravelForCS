@@ -98,7 +98,9 @@ projectname migrate --project src/App
 - The migration name must be PascalCase letters and digits, because it becomes a class name.
 - If `dotnet-ef` is missing, the command prints the install command and stops. The project also needs a
   reference to `Microsoft.EntityFrameworkCore.Design` (see `docs/data.md`).
-- The commands run in the project's directory, show the output of `dotnet ef` and return 0 or 1.
+- Unless you pass `--no-build`, the project is built first (which also restores its packages, as `dotnet ef`
+  needs on a new project), then `dotnet ef` runs with `--no-build`.
+- The commands run in the project's directory, show the output of `dotnet build` and `dotnet ef` and return 0 or 1.
 - Review each migration before you apply it. `migrate` changes the database named by the project's
   configuration, so check the connection string first.
 

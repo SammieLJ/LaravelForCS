@@ -17,12 +17,13 @@ public sealed class EfCommandTests : IDisposable
 
         Assert.Equal(0, exitCode);
         Assert.Empty(error);
-        Assert.Equal(2, runner.Calls.Count);
+        Assert.Equal(3, runner.Calls.Count);
         Assert.Equal(["ef", "--version"], runner.Calls[0].Arguments);
+        Assert.Equal(["build", Path.GetFullPath(_project), "--nologo"], runner.Calls[1].Arguments);
         Assert.Equal(
-            ["ef", "migrations", "add", "CreatePosts", "--project", Path.GetFullPath(_project)],
-            runner.Calls[1].Arguments);
-        Assert.Equal(Path.GetFullPath(_project), runner.Calls[1].WorkingDirectory);
+            ["ef", "migrations", "add", "CreatePosts", "--project", Path.GetFullPath(_project), "--no-build"],
+            runner.Calls[2].Arguments);
+        Assert.Equal(Path.GetFullPath(_project), runner.Calls[2].WorkingDirectory);
     }
 
     [Fact]
@@ -34,8 +35,8 @@ public sealed class EfCommandTests : IDisposable
 
         Assert.Equal(0, exitCode);
         Assert.Equal(
-            ["ef", "database", "update", "--project", Path.GetFullPath(_project)],
-            runner.Calls[1].Arguments);
+            ["ef", "database", "update", "--project", Path.GetFullPath(_project), "--no-build"],
+            runner.Calls[2].Arguments);
     }
 
     [Fact]
@@ -45,9 +46,35 @@ public sealed class EfCommandTests : IDisposable
 
         RunMigrate(runner, "--project", _project, "--context", "AppDbContext", "--no-build");
 
+        // --no-build skips the build the tool would otherwise do first.
+        Assert.Equal(2, runner.Calls.Count);
         Assert.Equal(
             ["ef", "database", "update", "--project", Path.GetFullPath(_project), "--context", "AppDbContext", "--no-build"],
             runner.Calls[1].Arguments);
+    }
+
+    [Fact]
+    public void BuildsTheProjectBeforeRunningDotnetEf()
+    {
+        var runner = new FakeRunner();
+
+        RunMigrate(runner, "--project", _project);
+
+        Assert.Equal("--version", runner.Calls[0].Arguments[1]);
+        Assert.Equal("build", runner.Calls[1].Arguments[0]);
+        Assert.Equal("ef", runner.Calls[2].Arguments[0]);
+    }
+
+    [Fact]
+    public void DoesNotRunDotnetEf_WhenTheBuildFails()
+    {
+        var runner = new FakeRunner { BuildExitCode = 1 };
+
+        var (exitCode, _, error) = RunMigrate(runner, "--project", _project);
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("could not be built", error, StringComparison.Ordinal);
+        Assert.Equal(2, runner.Calls.Count);
     }
 
     [Fact]
@@ -60,8 +87,8 @@ public sealed class EfCommandTests : IDisposable
         var (exitCode, _, _) = RunMigrate(runner, "--project", file);
 
         Assert.Equal(0, exitCode);
-        Assert.Equal(Path.GetFullPath(_project), runner.Calls[1].WorkingDirectory);
-        Assert.Contains(Path.GetFullPath(file), runner.Calls[1].Arguments);
+        Assert.Equal(Path.GetFullPath(_project), runner.Calls[2].WorkingDirectory);
+        Assert.Contains(Path.GetFullPath(file), runner.Calls[2].Arguments);
     }
 
     [Fact]
@@ -210,6 +237,8 @@ public sealed class EfCommandTests : IDisposable
 
         public int? VersionExitCode { get; init; } = 0;
 
+        public int? BuildExitCode { get; init; } = 0;
+
         public int? EfExitCode { get; init; }
 
         public string EfOutput { get; init; } = string.Empty;
@@ -223,6 +252,11 @@ public sealed class EfCommandTests : IDisposable
             if (arguments is ["ef", "--version"])
             {
                 return VersionExitCode;
+            }
+
+            if (arguments is ["build", ..])
+            {
+                return BuildExitCode;
             }
 
             output.Write(EfOutput);
