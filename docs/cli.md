@@ -29,10 +29,33 @@ Run `projectname list` for all commands and `projectname <command> --help` for o
 | `make:test` | Generates integration tests for a resource. |
 | `make:migration` | Adds a migration (runs `dotnet ef migrations add`). |
 | `migrate` | Applies pending migrations (runs `dotnet ef database update`). |
+| `new` | Creates a runnable application with a sample Post resource. |
 | `route:list` | Lists the routes of an application. Runs the application's startup code. |
 
 CI packs and installs the tool on Linux and Windows and generates a resource with it, so the embedded
 templates are verified from the installed package.
+
+## New application
+
+```bash
+projectname new Blog --framework-path /path/to/framework-checkout
+cd Blog && dotnet run
+```
+
+`new <Name>` creates `<Name>/` in the current directory (or `--output <dir>`) with a project file, `Program.cs`,
+`appsettings.json`, a `.gitignore` and a sample `Post` resource (model, configuration, request, controller and
+`AppDbContext`, the same files as `make:resource`). It uses SQLite and creates the database on start, which is only for
+trying things out; switch `Database:EnsureCreated` off and use migrations for data you keep.
+
+- The name becomes the namespace. Use letters, digits and underscores, with dots between parts. Names whose
+  first part is `Post`, `Program`, `Results`, `Task`, `ProjectName`, `Microsoft` or `System` are refused.
+- `--framework-path <dir>` points at a checkout of this repository and writes project references to it. The
+  framework packages are not published yet, so this is how to use it today.
+- `--framework-version <version>` writes package references instead, for when the packages are published or
+  available from a local source. Without either option the version of the tool is used.
+- Nothing is written into a directory that already has files in it.
+- CI creates an application this way on Linux and Windows, builds it, and on Linux starts it and calls `/posts`.
+- A `dotnet new` template pack is not provided yet; `new` is the supported way.
 
 ## Generators
 

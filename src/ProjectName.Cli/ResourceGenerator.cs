@@ -126,7 +126,7 @@ public static partial class ResourceGenerator
             : kebab + "s";
     }
 
-    private static string ReadTemplate(string name)
+    internal static string ReadTemplate(string name)
     {
         using var stream = typeof(ResourceGenerator).Assembly.GetManifestResourceStream(name)
             ?? throw new InvalidOperationException($"Template '{name}' is missing.");
