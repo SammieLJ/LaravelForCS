@@ -1,6 +1,6 @@
 # ADR 0005: route:list runs the application and reads a route dump
 
-- **Status:** Proposed (needs approval by the project owner)
+- **Status:** Accepted
 - **Date:** 2026-12-06
 
 ## Decision
