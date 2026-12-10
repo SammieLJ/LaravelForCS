@@ -41,6 +41,8 @@ conventions such as `.RequireAuthorization()` apply.
 
 ## Generating a resource
 
+See [getting started](getting-started.md) for the installed tool (`projectname make:resource ...`). From a checkout you can also run it directly:
+
 ```sh
 dotnet run --project src/ProjectName.Cli -- make:resource BlogPost \
   --project samples/ProjectName.Web --namespace ProjectName.Web \

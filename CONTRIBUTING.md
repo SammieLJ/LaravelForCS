@@ -20,6 +20,8 @@ dotnet test ProjectName.slnx --configuration Release --no-build
 dotnet run --project samples/ProjectName.Web
 ```
 
+New to the project? [docs/getting-started.md](docs/getting-started.md) walks through the command-line tool. If you change a command's name, description or usage, update `docs/cli-reference.md`: run the tests once with `PROJECTNAME_UPDATE_DOCS=1` and commit the result (a test fails when it is out of date).
+
 ## Change expectations
 
 - Use idiomatic C# 14, nullable reference types, async APIs for I/O, and cancellation where applicable.
