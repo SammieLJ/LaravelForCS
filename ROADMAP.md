@@ -31,22 +31,24 @@ This roadmap is directional, not a release promise. Estimates from the originati
 
 ## Sprint 4 — Developer tooling
 
-Status: in progress. Plan and task list: `docs/sprint-4-developer-tooling.md`.
+Status: done. Plan and task list: `docs/sprint-4-developer-tooling.md`.
 
-Done:
-
-- CLI command framework with `list` and `--help`, packaged as a .NET tool and installed in CI on Linux and Windows.
+- CLI command framework with `list` and `--help`, packaged as a .NET tool (installed in CI on Linux and Windows).
 - `route:list` (ADR 0005): runs the application and reads a route dump.
 - Generators `make:resource`, `make:model`, `make:request`, `make:controller` and `make:test`.
-- `make:migration` and `migrate` as wrappers over `dotnet ef`. Not yet tried against a real `dotnet ef`;
-  the tests use a fake process runner.
+- `make:migration` and `migrate` as wrappers over `dotnet ef`, run for real in CI on Linux and Windows.
+- `new` creates a runnable application; `samples/Blog` is an example made with the tool.
+- Onboarding guide (`docs/getting-started.md`) and a CLI reference generated from the command definitions.
+- Build and tests run on Linux and Windows.
 
-Still open:
+Left for later:
 
-- Project template and `new` command (DEV-06).
-- Sample CRUD application created with the CLI (DEV-07).
-- Onboarding guide and CI for the whole CLI on Linux and Windows (DEV-08).
-- Command and tool name: the tool is called `projectname` until the project name is decided.
+- A `dotnet new` template pack. The framework packages are not published, so `new --framework-path` is the working route.
+- The command and tool name: the tool is called `projectname` until the project name is decided.
+- Middleware and filters in `route:list`.
+
+**Exit:** clean Release build and tests on .NET 10 on Linux and Windows; an application created with `new` builds,
+migrates and runs in CI.
 
 ## Sprint 5 — Application essentials
 

@@ -8,9 +8,13 @@ ProjectName is an independent, modular .NET web framework project exploring a pr
 **Target:** .NET 10 LTS / C# 14.  
 **Data direction:** hybrid EF Core integration; the first sprint does not implement an ORM facade.
 
+## Getting started
+
+New here? [docs/getting-started.md](docs/getting-started.md) goes from installing the command-line tool to a running application with a database, a second resource, a migration and tests. The [CLI reference](docs/cli-reference.md) lists every command.
+
 ## Current proof of life
 
-The sample serves `GET /` and a `/posts` resource with validation. Run it with `dotnet run --project samples/ProjectName.Web`. It listens on `http://localhost:5199`; to use another port, append `--no-launch-profile -- --urls http://localhost:PORT`. See [HTTP, routing, validation and generators](docs/http-and-routing.md).
+The sample serves `GET /` and a `/posts` resource with validation. Run it with `dotnet run --project samples/ProjectName.Web`. It listens on `http://localhost:5199`; to use another port, append `--no-launch-profile -- --urls http://localhost:PORT`. `samples/Blog` is a larger example made with the command-line tool. See [HTTP, routing, validation and generators](docs/http-and-routing.md).
 
 ## Repository map
 
@@ -19,9 +23,10 @@ The sample serves `GET /` and a `/posts` resource with validation. Run it with `
 - `src/ProjectName.Http` — error response policy.
 - `src/ProjectName.Routing` — resource routes and route inspection.
 - `src/ProjectName.Validation` — form requests.
-- `src/ProjectName.Cli` — resource generator.
+- `src/ProjectName.Cli` — command-line tool: generators, `new`, `route:list`, migration wrappers ([CLI](docs/cli.md)).
 - `src/ProjectName.Data` — [Entity Framework Core conventions](docs/data.md).
 - `samples/ProjectName.Web` — minimal runnable example.
+- `samples/Blog` — CRUD example with two resources, made with the command-line tool.
 - `tests/` — integration and generator tests.
 - `docs/tasks` — ten implementation specifications for foundation sprint 1.
 - `docs/decisions` — architecture decision records.
