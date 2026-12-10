@@ -88,3 +88,16 @@ jobs:
           projectname make:resource Post --project "$RUNNER_TEMP/app" --namespace App
           test -f "$RUNNER_TEMP/app/Controllers/PostController.cs"
           test -f "$RUNNER_TEMP/app/Data/AppDbContext.cs"
+      - name: Create an application with the installed tool and build it
+        run: |
+          export PATH="$RUNNER_TEMP/tool:$PATH"
+          projectname new Demo --output "$RUNNER_TEMP/apps" --framework-path "$GITHUB_WORKSPACE"
+          dotnet build "$RUNNER_TEMP/apps/Demo/Demo.csproj" --configuration Release
+      - name: Run the generated application
+        if: runner.os == 'Linux'
+        run: |
+          dotnet run --project "$RUNNER_TEMP/apps/Demo/Demo.csproj" --configuration Release --no-build -- --urls http://127.0.0.1:5098 &
+          app=$!
+          trap 'kill $app' EXIT
+          curl --silent --fail --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:5098/posts
+          curl --silent --fail --request POST --header 'Content-Type: application/json' --data '{"name":"Smoke"}' http://127.0.0.1:5098/posts

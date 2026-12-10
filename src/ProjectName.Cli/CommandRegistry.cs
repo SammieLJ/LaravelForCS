@@ -22,6 +22,7 @@ public sealed class CommandRegistry
         registry.Register(new RouteListCommand());
         registry.Register(new MakeMigrationCommand());
         registry.Register(new MigrateCommand());
+        registry.Register(new NewCommand());
         return registry;
     }
 
