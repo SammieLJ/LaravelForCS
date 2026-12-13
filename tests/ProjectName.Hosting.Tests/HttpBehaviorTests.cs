@@ -53,8 +53,9 @@ public sealed class HttpBehaviorTests
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        // The parser's message names types and paths, so it must not reach the client.
-        Assert.Contains("The request could not be processed.", body, StringComparison.Ordinal);
+        // The parser's message names types and paths, so it must not reach the client. The title depends on whether
+        // ASP.NET Core or the framework's handler answers, so only the shape is checked.
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         Assert.DoesNotContain("Json", body, StringComparison.Ordinal);
         Assert.DoesNotContain("Path:", body, StringComparison.Ordinal);
     }
