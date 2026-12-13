@@ -52,6 +52,8 @@ migrates and runs in CI.
 
 ## Sprint 5 — Application essentials
 
+Status: planned. Proposal, open decisions and task list: `docs/sprint-5-application-essentials.md`.
+
 - Validation, authentication/authorization conventions, caching, events.
 - Security review and integration tests before convenience APIs are declared stable.
 
