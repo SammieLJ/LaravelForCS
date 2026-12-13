@@ -52,9 +52,12 @@ public sealed class BlogSampleTests : IDisposable
         Assert.Equal(
             File.ReadAllText(Path.Combine(_root, "Blog", "Program.cs")).ReplaceLineEndings("\n"),
             string.Join('\n', sample) + "\n");
-        Assert.Equal(
-            File.ReadAllText(Path.Combine(_root, "Blog", "appsettings.json")).ReplaceLineEndings("\n"),
-            File.ReadAllText(Path.Combine(RepositoryRoot(), "samples", "Blog", "appsettings.json")).ReplaceLineEndings("\n"));
+        foreach (var relative in new[] { "appsettings.json", "appsettings.Development.json", "Properties/launchSettings.json" })
+        {
+            Assert.Equal(
+                File.ReadAllText(Path.Combine(_root, "Blog", relative)).ReplaceLineEndings("\n"),
+                File.ReadAllText(Path.Combine(RepositoryRoot(), "samples", "Blog", relative)).ReplaceLineEndings("\n"));
+        }
     }
 
     [Fact]

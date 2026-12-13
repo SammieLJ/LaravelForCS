@@ -46,8 +46,9 @@ dotnet ef database update --project path/to/App
 
 Review each migration before applying it. Migrations are specific to one provider.
 
-The sample creates its schema with `EnsureCreated` (`Database:EnsureCreated`). That is only for
-trying it out and cannot be combined with migrations: set it to `false` and delete `app.db` first.
+The samples create their schema with `EnsureCreated` (`Database:EnsureCreated`), set to `true` in
+`appsettings.Development.json` only, so it never applies in production. That is only for trying things
+out and cannot be combined with migrations: set it to `false` and delete `app.db` first.
 
 ## Tests
 

@@ -50,6 +50,7 @@ Then request `http://localhost:5000/` (or the address printed by ASP.NET Core). 
 
 - [Agent and contributor instructions](AGENTS.md)
 - [Architecture](ARCHITECTURE.md)
+- [Security review and rules](docs/security.md)
 - [Roadmap](ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)
 - [License recommendation note](LICENSE-RECOMMENDATION.md)

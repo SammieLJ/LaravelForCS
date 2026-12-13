@@ -122,6 +122,8 @@ public sealed partial class NewCommand : ICommand
                 ("ProjectFile", Path.Combine(projectDirectory, $"{name}.csproj")),
                 ("AppProgram", Path.Combine(projectDirectory, "Program.cs")),
                 ("AppSettings", Path.Combine(projectDirectory, "appsettings.json")),
+                ("AppSettingsDevelopment", Path.Combine(projectDirectory, "appsettings.Development.json")),
+                ("LaunchSettings", Path.Combine(projectDirectory, "Properties", "launchSettings.json")),
                 ("GitIgnore", Path.Combine(projectDirectory, ".gitignore")),
             };
 
@@ -133,6 +135,7 @@ public sealed partial class NewCommand : ICommand
                 var content = ResourceGenerator.ReadTemplate(file.Template)
                     .Replace("{{Namespace}}", name)
                     .Replace("{{References}}", references);
+                Directory.CreateDirectory(Path.GetDirectoryName(file.Path)!);
                 File.WriteAllText(file.Path, content);
                 created.Add(file.Path);
             }
@@ -151,8 +154,9 @@ public sealed partial class NewCommand : ICommand
         output.WriteLine();
         output.WriteLine("Run it:");
         output.WriteLine($"  dotnet run --project {projectDirectory}");
-        output.WriteLine("Then open /posts. The sample creates its SQLite database on start (Database:EnsureCreated);");
-        output.WriteLine("switch that off and use migrations for data you want to keep. See docs/data.md.");
+        output.WriteLine("Then open /posts. In Development (what dotnet run uses) the application creates its SQLite database");
+        output.WriteLine("on start (Database:EnsureCreated in appsettings.Development.json); outside Development it does not.");
+        output.WriteLine("Use migrations for data you want to keep. See docs/data.md.");
         return 0;
     }
 

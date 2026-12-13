@@ -49,8 +49,14 @@ public sealed class HttpBehaviorTests
         using var content = new StringContent("{", Encoding.UTF8, "application/json");
 
         using var response = await client.PostAsync("/bookings", content);
+        var body = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        // The parser's message names types and paths, so it must not reach the client.
+        Assert.Contains("The request could not be processed.", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("Json", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("Path:", body, StringComparison.Ordinal);
     }
 
     [Theory]
