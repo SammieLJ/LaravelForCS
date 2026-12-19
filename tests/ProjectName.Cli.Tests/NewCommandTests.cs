@@ -24,11 +24,28 @@ public sealed class NewCommandTests : IDisposable
                 "Blog/Data/PostConfiguration.cs",
                 "Blog/Models/Post.cs",
                 "Blog/Program.cs",
+                "Blog/Properties/launchSettings.json",
                 "Blog/Requests/PostRequest.cs",
+                "Blog/appsettings.Development.json",
                 "Blog/appsettings.json",
             ],
             Files());
         Assert.Contains("dotnet run --project", output, StringComparison.Ordinal);
+    }
+
+    // Creating the database on start is a convenience for trying things out, so only Development gets it.
+    [Fact]
+    public void CreatesTheDatabaseOnStartOnlyInDevelopment()
+    {
+        Run("new", "Blog", "--output", _root, "--framework-version", "1.0.0");
+
+        var settings = File.ReadAllText(Path.Combine(_root, "Blog", "appsettings.json"));
+        var development = File.ReadAllText(Path.Combine(_root, "Blog", "appsettings.Development.json"));
+        var launch = File.ReadAllText(Path.Combine(_root, "Blog", "Properties", "launchSettings.json"));
+
+        Assert.DoesNotContain("EnsureCreated", settings, StringComparison.Ordinal);
+        Assert.Contains("\"EnsureCreated\": true", development, StringComparison.Ordinal);
+        Assert.Contains("\"ASPNETCORE_ENVIRONMENT\": \"Development\"", launch, StringComparison.Ordinal);
     }
 
     [Fact]
