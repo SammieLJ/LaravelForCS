@@ -49,8 +49,15 @@ public sealed class HttpBehaviorTests
         using var content = new StringContent("{", Encoding.UTF8, "application/json");
 
         using var response = await client.PostAsync("/bookings", content);
+        var body = await response.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        // The parser's message names types and paths, so it must not reach the client. The title depends on whether
+        // ASP.NET Core or the framework's handler answers, so only the shape is checked.
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.DoesNotContain("Json", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("Path:", body, StringComparison.Ordinal);
     }
 
     [Theory]

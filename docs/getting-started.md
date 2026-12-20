@@ -50,7 +50,7 @@ curl http://localhost:5000/posts
 curl -X POST -H 'Content-Type: application/json' -d '{"name":""}' http://localhost:5000/posts   # 422 with the validation errors
 ```
 
-The sample creates its SQLite database `app.db` when it starts (`Database:EnsureCreated`). That is only for trying
+In Development, which `dotnet run` uses through `Properties/launchSettings.json`, the application creates its SQLite database `app.db` when it starts (`Database:EnsureCreated` in `appsettings.Development.json`). In other environments it does not. That is only for trying
 things out; step 6 replaces it with migrations.
 
 ## 4. Add a resource
@@ -104,7 +104,7 @@ when you run:
 Database__EnsureCreated=false dotnet run
 ```
 
-(or set `"Database": { "EnsureCreated": false }` in `appsettings.json`). After each model change, add another migration
+(or set `"Database": { "EnsureCreated": false }` in `appsettings.Development.json`). After each model change, add another migration
 with a new name. Review each migration before applying it: `migrate` changes the database named in `ConnectionStrings:Default`.
 
 To use PostgreSQL, add `Npgsql.EntityFrameworkCore.PostgreSQL`, call `UseNpgsql` instead of `UseSqlite`, and keep the password

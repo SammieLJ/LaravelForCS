@@ -32,7 +32,7 @@ curl http://localhost:5000/posts
 curl -X POST -H 'Content-Type: application/json' -d '{"name":"First"}' http://localhost:5000/categories
 ```
 
-The port is printed on start. The sample creates its SQLite database on start (`Database:EnsureCreated`), which is
+The port is printed on start. In Development (what `dotnet run` uses) the sample creates its SQLite database on start (`Database:EnsureCreated` in `appsettings.Development.json`), which is
 only for trying it out.
 
 ## Use migrations instead

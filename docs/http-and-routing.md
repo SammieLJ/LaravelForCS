@@ -29,6 +29,9 @@ Route names must be unique. Pass `name:` when two groups contain the same resour
 `app.ListRoutes()` returns the mapped routes. `MapResource` returns the group, so ASP.NET Core
 conventions such as `.RequireAuthorization()` apply.
 
+Only arguments that derive from `FormRequest` are authorized and validated by the filter. A handler that takes a plain
+type gets neither, so use a `FormRequest` for every request body. See [security](security.md).
+
 ## Error responses
 
 | Cause | Status |

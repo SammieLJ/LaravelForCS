@@ -45,7 +45,8 @@ cd Blog && dotnet run
 `new <Name>` creates `<Name>/` in the current directory (or `--output <dir>`) with a project file, `Program.cs`,
 `appsettings.json`, a `.gitignore` and a sample `Post` resource (model, configuration, request, controller and
 `AppDbContext`, the same files as `make:resource`). It uses SQLite and creates the database on start, which is only for
-trying things out; switch `Database:EnsureCreated` off and use migrations for data you keep.
+trying things out, and only in Development (`appsettings.Development.json`, selected by `Properties/launchSettings.json`);
+use migrations for data you keep.
 
 - The name becomes the namespace. Use letters, digits and underscores, with dots between parts. Names whose
   first part is `Post`, `Program`, `Results`, `Task`, `ProjectName`, `Microsoft` or `System` are refused.
