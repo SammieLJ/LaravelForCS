@@ -5,8 +5,8 @@
 
 ## Decision
 
-- Add `ProjectName.Data`, which depends on Entity Framework Core but on no database provider.
-- Applications reference their provider and pass it to `AddProjectNameData`.
+- Add `LaraSharp.Data`, which depends on Entity Framework Core but on no database provider.
+- Applications reference their provider and pass it to `AddLaraSharpData`.
 - SQLite and PostgreSQL are the tested providers.
 - The model facade stays in a `Prototypes` namespace until it has been used in real applications.
 - Generated resources use `AppDbContext` directly, not the prototype facade.

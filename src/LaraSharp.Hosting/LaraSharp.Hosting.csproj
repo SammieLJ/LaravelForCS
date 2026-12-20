@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>LaraSharp.Hosting</PackageId>
+    <Description>ASP.NET Core hosting integration for the LaraSharp framework.</Description>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\LaraSharp.Abstractions\LaraSharp.Abstractions.csproj" />
+  </ItemGroup>
+</Project>

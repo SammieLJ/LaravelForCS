@@ -3,14 +3,14 @@
 ## Setup
 
 ```csharp
-var builder = ProjectNameApplication.CreateBuilder(args);
-builder.Services.AddProjectNameHttp();
-builder.Services.AddProjectNameData<AppDbContext>(
+var builder = LaraSharpApplication.CreateBuilder(args);
+builder.Services.AddLaraSharpHttp();
+builder.Services.AddLaraSharpData<AppDbContext>(
     (options, connectionString) => options.UseSqlite(connectionString));
 builder.Services.AddScoped<PostController>();
 
 var app = builder.Build();
-app.UseProjectNameHttp();                    // first, so it covers later middleware
+app.UseLaraSharpHttp();                    // first, so it covers later middleware
 app.MapResource<PostController, PostRequest>("/posts");
 app.Run();
 ```
@@ -44,15 +44,15 @@ type gets neither, so use a `FormRequest` for every request body. See [security]
 
 ## Generating a resource
 
-See [getting started](getting-started.md) for the installed tool (`projectname make:resource ...`). From a checkout you can also run it directly:
+See [getting started](getting-started.md) for the installed tool (`larasharp make:resource ...`). From a checkout you can also run it directly:
 
 ```sh
-dotnet run --project src/ProjectName.Cli -- make:resource BlogPost \
-  --project samples/ProjectName.Web --namespace ProjectName.Web \
-  --tests tests/ProjectName.Hosting.Tests
+dotnet run --project src/LaraSharp.Cli -- make:resource BlogPost \
+  --project samples/LaraSharp.Web --namespace LaraSharp.Web \
+  --tests tests/LaraSharp.Hosting.Tests
 ```
 
 The command creates a model, an entity configuration, a form request, a controller, tests and, when
 missing, `Data/AppDbContext.cs`. It prints the registration lines for `Program.cs`. The project needs
-`ProjectName.Data` and the SQLite provider. The generated tests also expect the sample's
+`LaraSharp.Data` and the SQLite provider. The generated tests also expect the sample's
 `Database:EnsureCreated` startup block. Existing files are never overwritten. See [data access](data.md).

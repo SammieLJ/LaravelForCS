@@ -2,7 +2,7 @@
 
 **Goal:** create the smallest shared contract assembly without coupling it to web hosting or persistence.
 
-**Scope:** `src/ProjectName.Abstractions/**` and its package metadata.
+**Scope:** `src/LaraSharp.Abstractions/**` and its package metadata.
 
 **Requirements:** target `net10.0`; enable nullable reference types; expose only contracts with immediate consumers. Do not reference ASP.NET Core, EF Core, or implementation packages. Add XML documentation for public members. Do not create speculative service locator, custom DI container, or broad base-model API.
 
@@ -10,4 +10,4 @@
 
 **Verification:** build the project in isolation; inspect the project graph; add unit tests only if behavior is introduced.
 
-**Allowed paths:** `src/ProjectName.Abstractions/**`, relevant architecture docs.
+**Allowed paths:** `src/LaraSharp.Abstractions/**`, relevant architecture docs.

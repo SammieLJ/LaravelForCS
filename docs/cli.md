@@ -1,23 +1,22 @@
 # Command-line tool
 
-`ProjectName.Cli` is packaged as a .NET tool. The command is `projectname` for now; the name follows the
-project name once it has passed review.
+`LaraSharp.Cli` is packaged as a .NET tool. The command is `larasharp`.
 
 ## Install from source
 
 ```bash
-dotnet pack src/ProjectName.Cli/ProjectName.Cli.csproj --configuration Release --output artifacts
-dotnet tool install ProjectName.Cli --global --add-source artifacts
-projectname list
+dotnet pack src/LaraSharp.Cli/LaraSharp.Cli.csproj --configuration Release --output artifacts
+dotnet tool install LaraSharp.Cli --global --add-source artifacts
+larasharp list
 ```
 
-Update with `dotnet tool update ProjectName.Cli --global --add-source artifacts` and remove with
-`dotnet tool uninstall ProjectName.Cli --global`. Use `--tool-path <dir>` instead of `--global` to keep the
+Update with `dotnet tool update LaraSharp.Cli --global --add-source artifacts` and remove with
+`dotnet tool uninstall LaraSharp.Cli --global`. Use `--tool-path <dir>` instead of `--global` to keep the
 tool out of your user profile.
 
 ## Commands
 
-Run `projectname list` for all commands and `projectname <command> --help` for one command.
+Run `larasharp list` for all commands and `larasharp <command> --help` for one command.
 
 | Command | Purpose |
 |---|---|
@@ -38,7 +37,7 @@ templates are verified from the installed package.
 ## New application
 
 ```bash
-projectname new Blog --framework-path /path/to/framework-checkout
+larasharp new Blog --framework-path /path/to/framework-checkout
 cd Blog && dotnet run
 ```
 
@@ -49,7 +48,7 @@ trying things out, and only in Development (`appsettings.Development.json`, sele
 use migrations for data you keep.
 
 - The name becomes the namespace. Use letters, digits and underscores, with dots between parts. Names whose
-  first part is `Post`, `Program`, `Results`, `Task`, `ProjectName`, `Microsoft` or `System` are refused.
+  first part is `Post`, `Program`, `Results`, `Task`, `LaraSharp`, `Microsoft` or `System` are refused.
 - `--framework-path <dir>` points at a checkout of this repository and writes project references to it. The
   framework packages are not published yet, so this is how to use it today.
 - `--framework-version <version>` writes package references instead, for when the packages are published or
@@ -68,10 +67,10 @@ with the same templates, so running `make:model`, `make:request`, `make:controll
 same files as `make:resource`.
 
 ```bash
-projectname make:model Post --project src/App
-projectname make:request Post --project src/App
-projectname make:controller Post --project src/App
-projectname make:test Post --tests tests/App.Tests
+larasharp make:model Post --project src/App
+larasharp make:request Post --project src/App
+larasharp make:controller Post --project src/App
+larasharp make:test Post --tests tests/App.Tests
 ```
 
 - `--project` is the application directory and must exist. The namespace defaults to its folder name; set it
@@ -90,8 +89,8 @@ Migrations stay with Entity Framework Core (ADR 0004). These commands only wrap 
 
 ```bash
 dotnet tool install --global dotnet-ef        # once
-projectname make:migration CreatePosts --project src/App
-projectname migrate --project src/App
+larasharp make:migration CreatePosts --project src/App
+larasharp migrate --project src/App
 ```
 
 - `--project` is a project directory or a `.csproj` file. Optional: `--context <name>` when the project has
@@ -108,11 +107,11 @@ projectname migrate --project src/App
 ## route:list
 
 ```bash
-projectname route:list --project samples/ProjectName.Web
-projectname route:list --project samples/ProjectName.Web --json --no-build
+larasharp route:list --project samples/LaraSharp.Web
+larasharp route:list --project samples/LaraSharp.Web --json --no-build
 ```
 
 The command starts the application with `dotnet run` on a random local port, so the application's startup code
 runs. Options: `--json` for machine-readable output, `--no-build` to skip the build, `--timeout <seconds>`
-(default 60). The application must be created with `ProjectNameApplication.CreateBuilder`. See
+(default 60). The application must be created with `LaraSharpApplication.CreateBuilder`. See
 `docs/decisions/0005-route-list.md`.

@@ -4,9 +4,9 @@ Status: proposal for review. Not built or tested (no .NET SDK was available when
 
 ## 0. Naming note (decide before DEV-01)
 
-`AGENTS.md` currently says: use `ProjectName` until a name passes trademark review, and do not use "Laravel" in the public name. "LaraSharp" is a working name chosen on 2026-12-06. "Lara" clearly evokes Laravel, so treat it as a risk until reviewed. Suggested handling:
+`AGENTS.md` currently says: use `LaraSharp` until a name passes trademark review, and do not use "Laravel" in the public name. "LaraSharp" is a working name chosen on 2026-12-06. "Lara" clearly evokes Laravel, so treat it as a risk until reviewed. Suggested handling:
 
-- Keep `ProjectName` in code and namespaces for now. Record LaraSharp as the working identity in README and a new ADR.
+- Keep `LaraSharp` in code and namespaces for now. Record LaraSharp as the working identity in README and a new ADR.
 - Rename in ONE mechanical change (namespaces, csproj, slnx, folders, package IDs, templates, docs) in its own PR, only once the name is accepted. Do not mix it with feature work.
 - Same for the CLI name: "artisan" is a Laravel term. Proposed neutral command: `sharp` (e.g. `sharp make:resource Post`).
 
@@ -14,7 +14,7 @@ Status: proposal for review. Not built or tested (no .NET SDK was available when
 
 (`docs/decisions/0005-route-list.md` already took number 0005 for the route:list approach. This draft is not written as an ADR file yet; DEV-02 and DEV-05 already follow it.)
 
-- **Decision:** `ProjectName.Cli` becomes a `dotnet tool` (`PackAsTool`) with a small internal command framework: command registry, `list`, per-command `--help`, consistent exit codes. No third-party dependency at first; revisit System.CommandLine only if parsing grows.
+- **Decision:** `LaraSharp.Cli` becomes a `dotnet tool` (`PackAsTool`) with a small internal command framework: command registry, `list`, per-command `--help`, consistent exit codes. No third-party dependency at first; revisit System.CommandLine only if parsing grows.
 - Existing `make:resource` moves into this framework unchanged in behaviour.
 - Migrations stay with `dotnet ef` (ADR 0004). The CLI may wrap it but does not reimplement it.
 - `route:list` must not execute user code unexpectedly; see DEV-03.
@@ -34,7 +34,7 @@ Status: proposal for review. Not built or tested (no .NET SDK was available when
 
 ### DEV-01 — Command framework
 **Goal:** replace the hard-coded `make:resource` check in `CliApplication` with registered commands.
-**Scope:** `src/ProjectName.Cli/**`, `tests/ProjectName.Cli.Tests/**`.
+**Scope:** `src/LaraSharp.Cli/**`, `tests/LaraSharp.Cli.Tests/**`.
 **Requirements:** `ICommand` (name, description, options, `Run`); registry; `list` prints commands; `<command> --help`; unknown command exits 1 with suggestion; keep `Run(args, output, error)` testable with writers; `make:resource` registered with identical output.
 **Acceptance:** existing CLI tests still pass; new tests for list, help, unknown command, bad options.
 

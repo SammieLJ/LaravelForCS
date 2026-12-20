@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using ProjectName.Data;
+using LaraSharp.Data;
 
 namespace Blog.Data;
 

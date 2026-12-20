@@ -28,7 +28,7 @@ request size policy, CORS. Every generated route is anonymous. These are Sprint 
 |---|---|---|---|
 | Anyone on the network | HTTP routes of the application | Call every route anonymously; send any body and path | APP-03, APP-04, APP-05 |
 | Authenticated user (later) | Same routes | Act within the policies granted | APP-04 |
-| Developer | `projectname` tool, `dotnet run` | Generate code, run the application, run migrations | Their own machine; see findings 1 and 2 |
+| Developer | `larasharp` tool, `dotnet run` | Generate code, run the application, run migrations | Their own machine; see findings 1 and 2 |
 | Operator | Configuration, environment variables | Set any setting, including secrets and the connection string | Deployment practice |
 | Dependency author | NuGet packages | Ship code that runs in the application | NuGet audit (finding 8) |
 
@@ -43,8 +43,8 @@ logging.
 
 | # | Finding | Verdict | Decision | Evidence |
 |---|---|---|---|---|
-| 1 | The route list setting (`ProjectName:RouteListFile`, used by `route:list`) is read from any configuration source and makes the application write a file and stop. | Hardening, not a vulnerability | **Accepted and documented.** Only someone who controls the process configuration can set it, and they already control the application. `route:list` runs the application in the Production environment, so restricting it to Development would break it. It is inert when the setting is absent. | `RouteListTests.WritesNothing_WhenTheSettingIsMissing` |
-| 2 | The generated `appsettings.json` turned `Database:EnsureCreated` on, so it would apply in production. | Confirmed | **Fixed.** It is now set in `appsettings.Development.json` only; `Properties/launchSettings.json` makes `dotnet run` use Development. `route:list` (Production) no longer creates the database. Applies to `new`, `samples/Blog` and `samples/ProjectName.Web`. | `NewCommandTests.CreatesTheDatabaseOnStartOnlyInDevelopment`, `BlogSampleTests` |
+| 1 | The route list setting (`LaraSharp:RouteListFile`, used by `route:list`) is read from any configuration source and makes the application write a file and stop. | Hardening, not a vulnerability | **Accepted and documented.** Only someone who controls the process configuration can set it, and they already control the application. `route:list` runs the application in the Production environment, so restricting it to Development would break it. It is inert when the setting is absent. | `RouteListTests.WritesNothing_WhenTheSettingIsMissing` |
+| 2 | The generated `appsettings.json` turned `Database:EnsureCreated` on, so it would apply in production. | Confirmed | **Fixed.** It is now set in `appsettings.Development.json` only; `Properties/launchSettings.json` makes `dotnet run` use Development. `route:list` (Production) no longer creates the database. Applies to `new`, `samples/Blog` and `samples/LaraSharp.Web`. | `NewCommandTests.CreatesTheDatabaseOnStartOnlyInDevelopment`, `BlogSampleTests` |
 | 3 | Every generated route is anonymous. | Confirmed | **Decided (D2):** deny anonymous access by default for new code, with an explicit `AllowAnonymous()`. Built in APP-03/APP-04; until then the samples are open and say so. | — |
 | 4 | Mass assignment and unbounded lists in generated controllers. | Not present | **Keep the pattern** (declared fields only, 100 items) and pin it with tests. | `SecurityTests.Store_IgnoresFieldsTheRequestDoesNotDeclare`, `SecurityTests.Index_ReturnsAtMost100Items` |
 | 5 | Error responses could leak internals. | Not present | **Keep** and extend the tests: 500 without details (existing), 400 without the parser message, 422 without echoing the value. | `HttpBehaviorTests.Errors_AreReturnedAsProblemDetails`, `HttpBehaviorTests.MalformedBody_ReturnsBadRequest`, `SecurityTests.Store_RejectsTooLongNames_WithoutEchoingTheValue` |

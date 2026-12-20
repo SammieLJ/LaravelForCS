@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>LaraSharp.Routing</PackageId>
+    <Description>Resource routing for the LaraSharp framework.</Description>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="..\LaraSharp.Validation\LaraSharp.Validation.csproj" />
+  </ItemGroup>
+</Project>
