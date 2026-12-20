@@ -54,9 +54,8 @@ a decision for each, and a checklist reused by APP-09.
 
 ## 4. Draft decision records
 
-Numbering: `0006` stays reserved for the CLI-as-a-tool decision drafted in the Sprint 4 plan (it is not written as a
-file yet; DEV-02 and DEV-05 already follow it). Sprint 5 uses 0007 to 0010. Each is written as a file, status
-*Proposed*, with the task that needs it.
+ADR 0006 (CLI as a tool, Accepted) and 0007 to 0010 (Proposed) are written as files in `docs/decisions/` (APP-00),
+together with 0011 (project name). The text below is the original draft; the files are the source of truth.
 
 ### ADR 0007 (draft): Authentication
 
@@ -101,7 +100,7 @@ criteria, tests, allowed paths, and CI green on Linux and Windows before merge.
 
 | ID | Task | Depends on | Part |
 |---|---|---|---|
-| APP-00 | Write ADR 0006 (CLI as a tool) as a file; housekeeping from the Sprint 4 plan | — | A |
+| APP-00 | Write ADR 0006 (CLI as a tool) as a file; housekeeping from the Sprint 4 plan (**done**: ADRs 0006 to 0011) | — | A |
 | APP-01 | Security review and `docs/security.md` | — | A |
 | APP-02 | Validation: nested objects and collections | — | A |
 | APP-03 | `LaraSharp.Authentication` (JWT bearer) | D1, D3, ADR 0007 | A |
