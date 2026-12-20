@@ -75,6 +75,45 @@ public sealed class HttpBehaviorTests
     }
 
     [Fact]
+    public async Task FormRequest_ValidatesNestedItemsAndReportsPaths()
+    {
+        await using var app = await StartAsync();
+        using var client = app.GetTestClient();
+
+        using var response = await client.PostAsJsonAsync(
+            "/baskets",
+            new { items = new object[] { new { name = "ok" }, new { name = "" } } });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("items[1].name", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("items[0]", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FormRequest_AcceptsValidNestedItems()
+    {
+        await using var app = await StartAsync();
+        using var client = app.GetTestClient();
+
+        using var response = await client.PostAsJsonAsync("/baskets", new { items = new[] { new { name = "ok" } } });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task FormRequest_RejectsOversizedCollections()
+    {
+        await using var app = await StartAsync();
+        using var client = app.GetTestClient();
+
+        var items = Enumerable.Range(0, 1001).Select(_ => new { name = "x" });
+        using var response = await client.PostAsJsonAsync("/baskets", new { items });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Middleware_RunsInRegistrationOrder()
     {
         await using var app = await StartAsync();
@@ -121,6 +160,7 @@ public sealed class HttpBehaviorTests
         app.MapGet("/teapot", IResult () => throw new HttpException(409, "Already exists."));
         app.MapGet("/crash", IResult () => throw new InvalidOperationException("secret detail"));
         app.MapPost("/bookings", (Booking booking) => Results.Ok()).WithFormRequests();
+        app.MapPost("/baskets", (Basket basket) => Results.Ok()).WithFormRequests();
 
         await app.StartAsync();
         return app;
@@ -128,6 +168,17 @@ public sealed class HttpBehaviorTests
 
     private sealed class Marker
     {
+    }
+
+    public sealed class Basket : FormRequest
+    {
+        public List<BasketItem> Items { get; set; } = [];
+    }
+
+    public sealed class BasketItem
+    {
+        [Required]
+        public string? Name { get; set; }
     }
 
     public sealed class Booking : FormRequest

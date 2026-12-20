@@ -9,7 +9,7 @@ conventions, caching, events; security review and integration tests before any c
 What exists today (verified in the repository):
 
 - **Validation:** `FormRequest` with data annotations and `Rules()`, applied as an endpoint filter. 422 with a problem
-  details body, 403 when `AuthorizeAsync` returns false. **Limit:** nested objects and collections are not validated.
+  details body, 403 when `AuthorizeAsync` returns false. **Limit (removed by APP-02):** nested objects and collections were not validated.
 - **Authorization hook:** `FormRequest.AuthorizeAsync` defaults to `true`. Nothing else in the framework deals with
   authentication or authorization.
 - **HTTP:** problem details and exception mapping (500 without details). No HTTPS redirection or HSTS, no security
@@ -124,6 +124,7 @@ criteria, tests, allowed paths, and CI green on Linux and Windows before merge.
 a depth limit and a collection size limit so a request cannot make validation expensive; cycles do not loop;
 `IValidatableObject` and `Rules()` keep working; the ADR 0003 limitation is removed.
 **Acceptance:** tests for nested, collection, cyclic and over-limit input; existing validation tests unchanged.
+**Status:** implemented (`RequestValidator`, `FormRequestOptions`, `tests/ProjectName.Validation.Tests`); verified by CI only.
 
 ### APP-03 — Authentication
 **Scope:** new `src/ProjectName.Authentication/**`, tests, `Directory.Packages.props`.

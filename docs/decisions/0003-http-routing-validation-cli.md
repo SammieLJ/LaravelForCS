@@ -15,5 +15,5 @@ Add `ProjectName.Http`, `ProjectName.Routing`, `ProjectName.Validation` and `Pro
 
 ## Consequences
 
-Resource actions are limited to integer identifiers and one input type. Nested objects are not
-validated. Generated resources use an in-memory store until the data foundation sprint.
+Resource actions are limited to integer identifiers and one input type. Nested objects, collection items and
+dictionary values are validated since Sprint 5 (APP-02), within depth and size limits. Generated resources use an in-memory store until the data foundation sprint.

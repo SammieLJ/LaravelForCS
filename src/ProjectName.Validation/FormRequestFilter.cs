@@ -1,7 +1,7 @@
-using System.ComponentModel.DataAnnotations;
-using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace ProjectName.Validation;
 
@@ -10,7 +10,8 @@ public static class FormRequestExtensions
 {
     /// <summary>
     /// Authorizes and validates every <see cref="FormRequest"/> argument before the handler runs.
-    /// Responds with 403 when not authorized and 422 when invalid. Nested objects are not validated.
+    /// Responds with 403 when not authorized and 422 when invalid. Nested objects, collection items and
+    /// dictionary values are validated too; see <see cref="FormRequestOptions"/> for the limits.
     /// </summary>
     public static TBuilder WithFormRequests<TBuilder>(this TBuilder builder)
         where TBuilder : IEndpointConventionBuilder
@@ -46,22 +47,8 @@ public static class FormRequestExtensions
 
         private static Dictionary<string, string[]> Validate(FormRequest request, IServiceProvider services)
         {
-            var context = new ValidationContext(request, services, items: null);
-            var results = new List<ValidationResult>();
-
-            if (Validator.TryValidateObject(request, context, results, validateAllProperties: true))
-            {
-                results.AddRange(request.Rules(context).Where(result => result != ValidationResult.Success));
-            }
-
-            return results
-                .SelectMany(
-                    result => result.MemberNames.DefaultIfEmpty(string.Empty),
-                    (result, member) => (
-                        Member: JsonNamingPolicy.CamelCase.ConvertName(member),
-                        Message: result.ErrorMessage ?? "The value is invalid."))
-                .GroupBy(error => error.Member, error => error.Message)
-                .ToDictionary(group => group.Key, group => group.ToArray());
+            var options = services.GetService<IOptions<FormRequestOptions>>()?.Value ?? new FormRequestOptions();
+            return new RequestValidator(services, options).Validate(request);
         }
     }
 }

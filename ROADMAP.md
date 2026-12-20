@@ -52,7 +52,7 @@ migrates and runs in CI.
 
 ## Sprint 5 — Application essentials
 
-Status: in progress. Plan, decisions and task list: `docs/sprint-5-application-essentials.md`. Done: APP-01 (security review, `docs/security.md`).
+Status: in progress. Plan, decisions and task list: `docs/sprint-5-application-essentials.md`. Done: APP-01 (security review, `docs/security.md`), APP-02 (nested validation).
 
 - Validation, authentication/authorization conventions, caching, events.
 - Security review and integration tests before convenience APIs are declared stable.

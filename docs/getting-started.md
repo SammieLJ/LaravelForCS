@@ -126,8 +126,9 @@ The `--tests` directory must already exist, and the namespace defaults to its fo
 
 - The framework is a scaffold and is not production-ready. Public APIs may change. There is no authentication, caching
   or event system yet (Sprint 5 on the [roadmap](../ROADMAP.md)).
-- Generated resources use integer keys, one input type, and return at most 100 items from the list action. Nested
-  objects are not validated.
+- Generated resources use integer keys, one input type, and return at most 100 items from the list action.
+- Request validation covers nested objects, collection items and dictionary values (keys like `items[0].name`) up to
+  `FormRequestOptions` limits: depth 8, 1000 items per collection, 10000 objects per request.
 - `route:list` shows methods, patterns, names and handlers, not middleware or filters.
 - The packages are not published, so applications reference a checkout (`--framework-path`) until they are.
 - The migration commands wrap `dotnet ef`; the framework adds no migration tooling of its own.
