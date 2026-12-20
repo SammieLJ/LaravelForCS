@@ -35,7 +35,7 @@ These change what gets built, so they come before APP-03 onwards.
 The review runs before the new features and is repeated at the end (APP-09). Findings so far, from reading the code,
 to be confirmed or rejected in APP-01:
 
-1. **Route dump setting.** `ProjectName:RouteListFile` (used by `route:list`) is read from any configuration source and
+1. **Route dump setting.** `LaraSharp:RouteListFile` (used by `route:list`) is read from any configuration source and
    makes the application write a file and stop. Accidentally set in production it stops the application on start.
    Consider honouring it only from the environment variable, and document it.
 2. **`EnsureCreated` in `appsettings.json`.** The generated `appsettings.json` enables it, so it would apply in production.
@@ -60,7 +60,7 @@ file yet; DEV-02 and DEV-05 already follow it). Sprint 5 uses 0007 to 0010. Each
 
 ### ADR 0007 (draft): Authentication
 
-- Use ASP.NET Core authentication. A new `ProjectName.Authentication` package adds `AddProjectNameAuthentication()`,
+- Use ASP.NET Core authentication. A new `LaraSharp.Authentication` package adds `AddLaraSharpAuthentication()`,
   which configures JWT bearer validation from the `Authentication:Jwt` section (authority or signing key, audience,
   issuer). Missing or weak settings fail at start-up with a clear message; keys come from user secrets or the environment.
 - No user store, password handling, token issuing or refresh tokens in the framework. A test helper issues tokens for tests.
@@ -78,7 +78,7 @@ file yet; DEV-02 and DEV-05 already follow it). Sprint 5 uses 0007 to 0010. Each
 
 ### ADR 0009 (draft): Caching
 
-- A small `ProjectName.Cache` package over `HybridCache` (memory, optionally a distributed provider behind it). It adds
+- A small `LaraSharp.Cache` package over `HybridCache` (memory, optionally a distributed provider behind it). It adds
   a key prefix, `RememberAsync(key, factory, options)` and tag-based invalidation, nothing more. It starts in a
   `Prototypes` namespace.
 - Rule written into the docs and tested: never cache a response that depends on the caller without the caller (or a
@@ -87,7 +87,7 @@ file yet; DEV-02 and DEV-05 already follow it). Sprint 5 uses 0007 to 0010. Each
 
 ### ADR 0010 (draft): Events
 
-- `ProjectName.Events`: in-process `IEventDispatcher.DispatchAsync<TEvent>(event, cancellationToken)`; listeners are
+- `LaraSharp.Events`: in-process `IEventDispatcher.DispatchAsync<TEvent>(event, cancellationToken)`; listeners are
   registered with `AddListener<TEvent, TListener>()` and resolved from the caller's scope.
 - Listeners run in registration order. A failing listener does not stop the others; failures are collected and
   rethrown as one exception after all ran (the policy is tested, and changing it later is a breaking change).
@@ -104,11 +104,11 @@ criteria, tests, allowed paths, and CI green on Linux and Windows before merge.
 | APP-00 | Write ADR 0006 (CLI as a tool) as a file; housekeeping from the Sprint 4 plan | — | A |
 | APP-01 | Security review and `docs/security.md` | — | A |
 | APP-02 | Validation: nested objects and collections | — | A |
-| APP-03 | `ProjectName.Authentication` (JWT bearer) | D1, D3, ADR 0007 | A |
+| APP-03 | `LaraSharp.Authentication` (JWT bearer) | D1, D3, ADR 0007 | A |
 | APP-04 | Authorization conventions (`AuthorizeResource`, fallback policy, `FormRequest` helper) | APP-03, D2, ADR 0008 | A |
 | APP-05 | Security defaults: HTTPS/HSTS, headers, rate limiting, body size, optional CORS | APP-01 | A |
-| APP-06 | `ProjectName.Cache` prototype over HybridCache | D3, ADR 0009 | B |
-| APP-07 | `ProjectName.Events` in-process dispatcher | D4, ADR 0010 | B |
+| APP-06 | `LaraSharp.Cache` prototype over HybridCache | D3, ADR 0009 | B |
+| APP-07 | `LaraSharp.Events` in-process dispatcher | D4, ADR 0010 | B |
 | APP-08 | Use it all in `samples/Blog`; generator and `new` changes decided in APP-01/04 | A, B | C |
 | APP-09 | Security tests and second review; decide what may be called stable | all | C |
 | APP-10 | Docs: security, authentication, caching, events; ROADMAP | all | C |
@@ -119,41 +119,41 @@ criteria, tests, allowed paths, and CI green on Linux and Windows before merge.
 **Acceptance:** each decided finding has a test or a documented reason; `dotnet list package --vulnerable` runs in CI.
 
 ### APP-02 — Validation of nested objects and collections
-**Scope:** `src/ProjectName.Validation/**` and tests.
+**Scope:** `src/LaraSharp.Validation/**` and tests.
 **Requirements:** validate nested objects and items of collections; error keys are paths in camelCase (`items[0].name`);
 a depth limit and a collection size limit so a request cannot make validation expensive; cycles do not loop;
 `IValidatableObject` and `Rules()` keep working; the ADR 0003 limitation is removed.
 **Acceptance:** tests for nested, collection, cyclic and over-limit input; existing validation tests unchanged.
-**Status:** implemented (`RequestValidator`, `FormRequestOptions`, `tests/ProjectName.Validation.Tests`); verified by CI only.
+**Status:** implemented (`RequestValidator`, `FormRequestOptions`, `tests/LaraSharp.Validation.Tests`); verified by CI only.
 
 ### APP-03 — Authentication
-**Scope:** new `src/ProjectName.Authentication/**`, tests, `Directory.Packages.props`.
+**Scope:** new `src/LaraSharp.Authentication/**`, tests, `Directory.Packages.props`.
 **Requirements:** as ADR 0007. The package depends on the ASP.NET Core shared framework and the JwtBearer package only.
 **Acceptance:** valid token → 200, missing → 401, expired, wrong audience and wrong signature → 401; start-up fails with a
 readable message for missing or too short keys; no secret in logs or problem details.
 
 ### APP-04 — Authorization conventions
-**Scope:** `ProjectName.Authentication` (or `ProjectName.Authorization` if D1/ADR 0008 prefer a split), `ProjectName.Routing`,
+**Scope:** `LaraSharp.Authentication` (or `LaraSharp.Authorization` if D1/ADR 0008 prefer a split), `LaraSharp.Routing`,
 tests.
 **Requirements:** as ADR 0008. Per-action policies, fallback policy, `FormRequest` helper, resource-based example.
 **Acceptance:** an endpoint-by-endpoint test matrix (anonymous, authenticated without policy, with policy) for all five
 resource routes; 401 and 403 bodies are problem details; `route:list` is not affected.
 
 ### APP-05 — Security defaults
-**Scope:** `src/ProjectName.Http/**` and tests.
-**Requirements:** `AddProjectNameSecurityDefaults()`: HTTPS redirection and HSTS outside development, `X-Content-Type-Options`
+**Scope:** `src/LaraSharp.Http/**` and tests.
+**Requirements:** `AddLaraSharpSecurityDefaults()`: HTTPS redirection and HSTS outside development, `X-Content-Type-Options`
 and other basic headers, the built-in rate limiter with a conservative default policy, a request body size limit, CORS only
 when configured. Everything has a documented switch.
 **Acceptance:** tests for headers, 429 after the limit, 413 for an oversized body, and no HSTS in development.
 
 ### APP-06 — Cache prototype
-**Scope:** new `src/ProjectName.Cache/**`, tests.
+**Scope:** new `src/LaraSharp.Cache/**`, tests.
 **Requirements:** as ADR 0009. Key prefix, `RememberAsync`, tags, expiry; cancellation flows through.
 **Acceptance:** hit and miss, concurrent callers run the factory once, tag invalidation, expiry, and a test that
 documents the caller-specific key rule. Marked as a prototype.
 
 ### APP-07 — Events
-**Scope:** new `src/ProjectName.Events/**`, tests.
+**Scope:** new `src/LaraSharp.Events/**`, tests.
 **Requirements:** as ADR 0010.
 **Acceptance:** order of listeners, scoped services, cancellation, a failing listener does not stop others and the
 aggregate exception carries all failures, no listener means no error.

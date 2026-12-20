@@ -44,7 +44,7 @@ Status: done. Plan and task list: `docs/sprint-4-developer-tooling.md`.
 Left for later:
 
 - A `dotnet new` template pack. The framework packages are not published, so `new --framework-path` is the working route.
-- The command and tool name: the tool is called `projectname` until the project name is decided.
+- The formal trademark review of the name LaraSharp (the name and the `larasharp` command were approved by the owner on 2026-12-20).
 - Middleware and filters in `route:list`.
 
 **Exit:** clean Release build and tests on .NET 10 on Linux and Windows; an application created with `new` builds,

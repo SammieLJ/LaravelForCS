@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>LaraSharp.Abstractions</PackageId>
+    <Description>Core contracts for the LaraSharp framework.</Description>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+</Project>

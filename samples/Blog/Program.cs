@@ -1,20 +1,20 @@
 using Microsoft.EntityFrameworkCore;
-using ProjectName.Data;
-using ProjectName.Hosting;
-using ProjectName.Http;
-using ProjectName.Routing;
+using LaraSharp.Data;
+using LaraSharp.Hosting;
+using LaraSharp.Http;
+using LaraSharp.Routing;
 using Blog.Controllers;
 using Blog.Data;
 using Blog.Requests;
 
-var builder = ProjectNameApplication.CreateBuilder(args);
-builder.Services.AddProjectNameHttp();
-builder.Services.AddProjectNameData<AppDbContext>((options, connectionString) => options.UseSqlite(connectionString));
+var builder = LaraSharpApplication.CreateBuilder(args);
+builder.Services.AddLaraSharpHttp();
+builder.Services.AddLaraSharpData<AppDbContext>((options, connectionString) => options.UseSqlite(connectionString));
 builder.Services.AddScoped<PostController>();
 builder.Services.AddScoped<CategoryController>();
 
 var app = builder.Build();
-app.UseProjectNameHttp();
+app.UseLaraSharpHttp();
 
 // For trying things out only. Use migrations for data you want to keep: see docs/data.md in the framework.
 if (app.Configuration.GetValue<bool>("Database:EnsureCreated"))

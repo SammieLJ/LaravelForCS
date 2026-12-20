@@ -32,16 +32,16 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Restore
-        run: dotnet restore ProjectName.slnx
+        run: dotnet restore LaraSharp.slnx
       - name: Build
-        run: dotnet build ProjectName.slnx --configuration Release --no-restore
+        run: dotnet build LaraSharp.slnx --configuration Release --no-restore
       - name: Test
         env:
-          PROJECTNAME_TEST_POSTGRES: Host=127.0.0.1;Port=5432;Username=postgres
-        run: dotnet test ProjectName.slnx --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
+          LARASHARP_TEST_POSTGRES: Host=127.0.0.1;Port=5432;Username=postgres
+        run: dotnet test LaraSharp.slnx --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
       - name: Smoke test the sample
         run: |
-          dotnet run --project samples/ProjectName.Web --configuration Release --no-build -- --urls http://127.0.0.1:5099 &
+          dotnet run --project samples/LaraSharp.Web --configuration Release --no-build -- --urls http://127.0.0.1:5099 &
           app=$!
           trap 'kill $app' EXIT
           curl --silent --fail --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:5099/posts
@@ -65,11 +65,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Restore
-        run: dotnet restore ProjectName.slnx
+        run: dotnet restore LaraSharp.slnx
       - name: Build
-        run: dotnet build ProjectName.slnx --configuration Release --no-restore
+        run: dotnet build LaraSharp.slnx --configuration Release --no-restore
       - name: Test
-        run: dotnet test ProjectName.slnx --configuration Release --no-build
+        run: dotnet test LaraSharp.slnx --configuration Release --no-build
 
   tool-install:
     # Proves the CLI packs as a dotnet tool and that its embedded templates work once installed.
@@ -90,25 +90,25 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Pack the CLI
-        run: dotnet pack src/ProjectName.Cli/ProjectName.Cli.csproj --configuration Release --output "$RUNNER_TEMP/packages"
+        run: dotnet pack src/LaraSharp.Cli/LaraSharp.Cli.csproj --configuration Release --output "$RUNNER_TEMP/packages"
       - name: Install the tool
-        run: dotnet tool install ProjectName.Cli --tool-path "$RUNNER_TEMP/tool" --add-source "$RUNNER_TEMP/packages"
+        run: dotnet tool install LaraSharp.Cli --tool-path "$RUNNER_TEMP/tool" --add-source "$RUNNER_TEMP/packages"
       - name: List commands
         run: |
           export PATH="$RUNNER_TEMP/tool:$PATH"
-          projectname list | tee list.txt
+          larasharp list | tee list.txt
           grep --quiet 'make:resource' list.txt
       - name: Generate a resource with the installed tool
         run: |
           export PATH="$RUNNER_TEMP/tool:$PATH"
           mkdir "$RUNNER_TEMP/app"
-          projectname make:resource Post --project "$RUNNER_TEMP/app" --namespace App
+          larasharp make:resource Post --project "$RUNNER_TEMP/app" --namespace App
           test -f "$RUNNER_TEMP/app/Controllers/PostController.cs"
           test -f "$RUNNER_TEMP/app/Data/AppDbContext.cs"
       - name: Create an application with the installed tool and build it
         run: |
           export PATH="$RUNNER_TEMP/tool:$PATH"
-          projectname new Demo --output "$RUNNER_TEMP/apps" --framework-path "$GITHUB_WORKSPACE"
+          larasharp new Demo --output "$RUNNER_TEMP/apps" --framework-path "$GITHUB_WORKSPACE"
           dotnet build "$RUNNER_TEMP/apps/Demo/Demo.csproj" --configuration Release
       - name: Run the generated application
         if: runner.os == 'Linux'
@@ -122,15 +122,15 @@ jobs:
         run: |
           export PATH="$RUNNER_TEMP/tool:$PATH"
           dotnet tool install dotnet-ef --version 10.0.13 --tool-path "$RUNNER_TEMP/tool"
-          projectname new Shop --output "$RUNNER_TEMP/apps" --framework-path "$GITHUB_WORKSPACE"
+          larasharp new Shop --output "$RUNNER_TEMP/apps" --framework-path "$GITHUB_WORKSPACE"
           cd "$RUNNER_TEMP/apps/Shop"
-          projectname make:resource Category --project .
+          larasharp make:resource Category --project .
           sed -i 's|^builder.Services.AddScoped<PostController>();|&\nbuilder.Services.AddScoped<CategoryController>();|' Program.cs
           sed -i 's|^app.MapResource<PostController, PostRequest>("/posts");|&\napp.MapResource<CategoryController, CategoryRequest>("/categories");|' Program.cs
-          projectname make:migration Initial --project .
+          larasharp make:migration Initial --project .
           ls Migrations
           test -n "$(ls Migrations/*_Initial.cs)"
-          projectname migrate --project .
+          larasharp migrate --project .
           test -f app.db
       - name: Run the migrated application
         if: runner.os == 'Linux'

@@ -1,13 +1,13 @@
 # Data access
 
-`ProjectName.Data` adds small conventions to Entity Framework Core. It does not replace it.
+`LaraSharp.Data` adds small conventions to Entity Framework Core. It does not replace it.
 
 ## Setup
 
-Reference `ProjectName.Data` and a provider package, then register the context:
+Reference `LaraSharp.Data` and a provider package, then register the context:
 
 ```csharp
-builder.Services.AddProjectNameData<AppDbContext>(
+builder.Services.AddLaraSharpData<AppDbContext>(
     (options, connectionString) => options.UseSqlite(connectionString));
 ```
 
@@ -31,7 +31,7 @@ var posts = await db.Set<Post>().AsNoTracking().OrderBy(post => post.Id).ToListA
 
 ## Prototype facade
 
-`ProjectName.Data.Prototypes` contains `ModelSet<T>` and `PaginateAsync`. Their shape may change.
+`LaraSharp.Data.Prototypes` contains `ModelSet<T>` and `PaginateAsync`. Their shape may change.
 
 ## Migrations
 
@@ -52,5 +52,5 @@ out and cannot be combined with migrations: set it to `false` and delete `app.db
 
 ## Tests
 
-SQLite tests always run. To include PostgreSQL, set `PROJECTNAME_TEST_POSTGRES` to a server
+SQLite tests always run. To include PostgreSQL, set `LARASHARP_TEST_POSTGRES` to a server
 connection string whose user may create databases.

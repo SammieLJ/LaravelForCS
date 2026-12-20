@@ -5,7 +5,7 @@
 
 ## Decision
 
-Add `ProjectName.Http`, `ProjectName.Routing`, `ProjectName.Validation` and `ProjectName.Cli`.
+Add `LaraSharp.Http`, `LaraSharp.Routing`, `LaraSharp.Validation` and `LaraSharp.Cli`.
 
 - Validation references the ASP.NET Core shared framework, because it runs as an endpoint filter.
   This changes the earlier "Abstractions; optional adapters" rule.

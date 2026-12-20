@@ -4,7 +4,7 @@
 
 **Scope:** `AGENTS.md`, `.gitignore`, `.editorconfig`, `CONTRIBUTING.md`, identity references in root docs.
 
-**Requirements:** use `ProjectName` as a working placeholder in code and examples; describe an independent .NET framework; do not use Laravel-derived public names or imply affiliation. State that the final name is pending trademark review. Require task-level scope, tests, and docs. Ignore build output, IDE state, secrets, and environment files.
+**Requirements:** use `LaraSharp` as the working name in code and examples; describe an independent .NET framework; do not use Laravel-derived public names or imply affiliation. State that the final name is pending trademark review. Require task-level scope, tests, and docs. Ignore build output, IDE state, secrets, and environment files.
 
 **Acceptance criteria:** a new contributor can find the working rules; placeholder usage is consistent; no license or production-readiness claim is implied; generated files and secrets are excluded.
 

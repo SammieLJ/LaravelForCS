@@ -10,4 +10,4 @@
 
 **Verification:** unit test identity/registration behavior and build with warnings treated as errors.
 
-**Allowed paths:** `src/ProjectName.Hosting/**`, `src/ProjectName.Abstractions/**`, hosting tests.
+**Allowed paths:** `src/LaraSharp.Hosting/**`, `src/LaraSharp.Abstractions/**`, hosting tests.

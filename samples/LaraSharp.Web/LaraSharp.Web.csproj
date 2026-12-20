@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <ProjectReference Include="..\..\src\LaraSharp.Data\LaraSharp.Data.csproj" />
+    <ProjectReference Include="..\..\src\LaraSharp.Hosting\LaraSharp.Hosting.csproj" />
+    <ProjectReference Include="..\..\src\LaraSharp.Http\LaraSharp.Http.csproj" />
+    <ProjectReference Include="..\..\src\LaraSharp.Routing\LaraSharp.Routing.csproj" />
+  </ItemGroup>
+</Project>

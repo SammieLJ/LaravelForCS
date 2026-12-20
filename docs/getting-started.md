@@ -5,8 +5,7 @@ tests. It uses the command-line tool; see the [CLI reference](cli-reference.md) 
 [the CLI page](cli.md) for details.
 
 The framework packages are not published yet, so everything below works from a checkout of this repository. The
-product name is also still a placeholder: the tool is called `projectname` and the namespaces start with
-`ProjectName`.
+tool is called `larasharp` and the namespaces start with `LaraSharp`.
 
 ## 1. What you need
 
@@ -22,12 +21,12 @@ Commands are shown for a bash-like shell. In PowerShell, set an environment vari
 From the checkout:
 
 ```sh
-dotnet pack src/ProjectName.Cli/ProjectName.Cli.csproj --configuration Release --output artifacts
-dotnet tool install ProjectName.Cli --global --add-source artifacts
-projectname list
+dotnet pack src/LaraSharp.Cli/LaraSharp.Cli.csproj --configuration Release --output artifacts
+dotnet tool install LaraSharp.Cli --global --add-source artifacts
+larasharp list
 ```
 
-`projectname list` prints the commands. If the shell does not find `projectname`, add the .NET tools folder to your
+`larasharp list` prints the commands. If the shell does not find `larasharp`, add the .NET tools folder to your
 `PATH` (`~/.dotnet/tools`, or `%USERPROFILE%\.dotnet\tools` on Windows) and open a new shell.
 
 ## 3. Create an application
@@ -35,7 +34,7 @@ projectname list
 Go to the folder where the application should live and run, with the path to your checkout:
 
 ```sh
-projectname new Blog --framework-path /path/to/LaravelForCS
+larasharp new Blog --framework-path /path/to/LaravelForCS
 cd Blog
 dotnet run
 ```
@@ -56,7 +55,7 @@ things out; step 6 replaces it with migrations.
 ## 4. Add a resource
 
 ```sh
-projectname make:resource Category --project .
+larasharp make:resource Category --project .
 ```
 
 It writes a model, an entity configuration, a form request and a controller, and prints the lines to add to
@@ -70,7 +69,7 @@ app.MapResource<Blog.Controllers.CategoryController, Blog.Requests.CategoryReque
 Run again and use `/categories` the same way as `/posts`. The resource has five routes; see them with:
 
 ```sh
-projectname route:list --project .
+larasharp route:list --project .
 ```
 
 `route:list` starts the application to read its routes, so its startup code runs.
@@ -92,8 +91,8 @@ Install the Entity Framework Core tool once, then create and apply a migration:
 
 ```sh
 dotnet tool install --global dotnet-ef
-projectname make:migration Initial --project .
-projectname migrate --project .
+larasharp make:migration Initial --project .
+larasharp migrate --project .
 ```
 
 The commands build the project, run `dotnet ef`, and show its output. If you already ran the application with
@@ -116,7 +115,7 @@ The generated tests start the application in memory and call its routes. Put the
 application and `Microsoft.AspNetCore.Mvc.Testing` (plus xunit). Then:
 
 ```sh
-projectname make:test Post --tests ../Blog.Tests
+larasharp make:test Post --tests ../Blog.Tests
 ```
 
 The `--tests` directory must already exist, and the namespace defaults to its folder name (`Blog.Tests`). `samples/Blog` and `tests/Blog.Tests` in this repository are a complete example: an application made with `new` and

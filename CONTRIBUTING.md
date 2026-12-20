@@ -7,20 +7,20 @@ Thanks for considering a contribution. The project is an early scaffold and its 
 1. Read `AGENTS.md`, `ARCHITECTURE.md`, and the relevant task in `docs/tasks/`.
 2. Check existing issues and avoid overlapping changes.
 3. Keep changes scoped to an approved task. Raise public API or architecture changes for discussion first.
-4. Do not use a Laravel-derived name or imply affiliation in package, project, or marketing identity. `ProjectName` is a placeholder pending trademark review.
+4. Do not use a Laravel-derived name or imply affiliation in package, project, or marketing identity. `LaraSharp` is the approved working name; its trademark review is still open.
 
 ## Development setup
 
 Install the .NET 10 SDK, then run:
 
 ```sh
-dotnet restore ProjectName.slnx
-dotnet build ProjectName.slnx --configuration Release --no-restore
-dotnet test ProjectName.slnx --configuration Release --no-build
-dotnet run --project samples/ProjectName.Web
+dotnet restore LaraSharp.slnx
+dotnet build LaraSharp.slnx --configuration Release --no-restore
+dotnet test LaraSharp.slnx --configuration Release --no-build
+dotnet run --project samples/LaraSharp.Web
 ```
 
-New to the project? [docs/getting-started.md](docs/getting-started.md) walks through the command-line tool. If you change a command's name, description or usage, update `docs/cli-reference.md`: run the tests once with `PROJECTNAME_UPDATE_DOCS=1` and commit the result (a test fails when it is out of date).
+New to the project? [docs/getting-started.md](docs/getting-started.md) walks through the command-line tool. If you change a command's name, description or usage, update `docs/cli-reference.md`: run the tests once with `LARASHARP_UPDATE_DOCS=1` and commit the result (a test fails when it is out of date).
 
 ## Change expectations
 

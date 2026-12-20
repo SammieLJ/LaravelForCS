@@ -4,9 +4,9 @@ A small CRUD application with two resources, `/posts` and `/categories`. It is w
 writes, so you can read it as the result of these commands (run from a checkout of this repository):
 
 ```bash
-projectname new Blog --output samples --framework-path .
-projectname make:resource Category --project samples/Blog --tests tests/Blog.Tests
-projectname make:test Post --tests tests/Blog.Tests
+larasharp new Blog --output samples --framework-path .
+larasharp make:resource Category --project samples/Blog --tests tests/Blog.Tests
+larasharp make:test Post --tests tests/Blog.Tests
 ```
 
 then adding the `Category` lines that `make:resource` prints to `Program.cs`.
@@ -16,7 +16,7 @@ Two changes were made by hand because the sample lives inside this repository:
 - `Blog.csproj` has no package versions. The repository manages them in `Directory.Packages.props`.
 - The test project `tests/Blog.Tests` has a project file written by hand (the tool generates the test class only).
 
-`BlogSampleTests` in `tests/ProjectName.Cli.Tests` checks that the generated files match the templates, so the
+`BlogSampleTests` in `tests/LaraSharp.Cli.Tests` checks that the generated files match the templates, so the
 sample cannot drift from what the tool writes.
 
 ## Run it
@@ -40,8 +40,8 @@ only for trying it out.
 ```bash
 dotnet tool install --global dotnet-ef
 cd samples/Blog
-projectname make:migration Initial --project .
-projectname migrate --project .
+larasharp make:migration Initial --project .
+larasharp migrate --project .
 Database__EnsureCreated=false dotnet run
 ```
 
