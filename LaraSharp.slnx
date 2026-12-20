@@ -4,6 +4,7 @@
     <Project Path="src/LaraSharp.Validation/LaraSharp.Validation.csproj" />
     <Project Path="src/LaraSharp.Routing/LaraSharp.Routing.csproj" />
     <Project Path="src/LaraSharp.Http/LaraSharp.Http.csproj" />
+    <Project Path="src/LaraSharp.Authentication/LaraSharp.Authentication.csproj" />
     <Project Path="src/LaraSharp.Cli/LaraSharp.Cli.csproj" />
     <Project Path="src/LaraSharp.Abstractions/LaraSharp.Abstractions.csproj" />
     <Project Path="src/LaraSharp.Hosting/LaraSharp.Hosting.csproj" />
@@ -17,6 +18,7 @@
     <Project Path="tests/LaraSharp.Cli.Tests/LaraSharp.Cli.Tests.csproj" />
     <Project Path="tests/LaraSharp.Hosting.Tests/LaraSharp.Hosting.Tests.csproj" />
     <Project Path="tests/LaraSharp.Validation.Tests/LaraSharp.Validation.Tests.csproj" />
+    <Project Path="tests/LaraSharp.Authentication.Tests/LaraSharp.Authentication.Tests.csproj" />
     <Project Path="tests/Blog.Tests/Blog.Tests.csproj" />
   </Folder>
 </Solution>

@@ -126,6 +126,7 @@ a depth limit and a collection size limit so a request cannot make validation ex
 **Status:** implemented (`RequestValidator`, `FormRequestOptions`, `tests/LaraSharp.Validation.Tests`); verified by CI only.
 
 ### APP-03 — Authentication
+**Status:** implemented (`LaraSharp.Authentication`, `tests/LaraSharp.Authentication.Tests`); verified by CI only.
 **Scope:** new `src/LaraSharp.Authentication/**`, tests, `Directory.Packages.props`.
 **Requirements:** as ADR 0007. The package depends on the ASP.NET Core shared framework and the JwtBearer package only.
 **Acceptance:** valid token → 200, missing → 401, expired, wrong audience and wrong signature → 401; start-up fails with a
