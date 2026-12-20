@@ -51,7 +51,7 @@ logging.
 | 6 | No transport or header defaults, no request size limit, no rate limit, no CORS policy. | Confirmed | **Planned in APP-05**, with tests for each. Until then the application relies on Kestrel defaults (for example a 30 MB body limit). | — |
 | 7 | Generated tests and samples write temporary SQLite files. | Low risk | **Accepted.** The files hold test data only and are deleted when the test ends. No secret is ever written; the connection strings contain no credentials. | `Test.template`, `SecurityTests` |
 | 8 | Dependencies with known vulnerabilities. | Covered, now explicit | **Fixed.** `NuGetAudit` is on for direct and transitive packages at every severity, and warnings are errors, so CI fails on a known advisory. A new dependency (APP-03, APP-06) must pass it. | `Directory.Build.props` |
-| 9 | Validation covers declared top-level properties only; nested objects and collections are not validated. | Confirmed (ADR 0003 limitation) | **Planned in APP-02**, with depth and size limits. Until then a controller must not trust nested data. | — |
+| 9 | Validation covers declared top-level properties only; nested objects and collections are not validated. | Confirmed (ADR 0003 limitation) | **Fixed in APP-02**: nested objects, collections and dictionaries are validated with depth, collection size and object count limits (`FormRequestOptions`); cycles are visited once; limit messages never echo values. | `RequestValidatorTests`, `HttpBehaviorTests` |
 | 10 | A handler that takes a plain type instead of a `FormRequest` gets no validation or authorization from the filter. | By design | **Documented** in `docs/http-and-routing.md`: only `FormRequest` arguments are checked. | — |
 
 ## 4. Rules for application code
@@ -75,7 +75,7 @@ logging.
       weak key; no key in logs or responses.
 - [ ] Security defaults are on by default and each has a test: HTTPS redirection and HSTS outside development, headers, rate
       limit (429), body size (413), CORS only when configured.
-- [ ] Nested validation has depth and size limits and does not loop on cycles.
+- [x] Nested validation has depth and size limits and does not loop on cycles.
 - [ ] Cache keys include the caller or a vary key for caller-specific data; cached data is not trusted.
 - [ ] Event listeners run with the caller's scope; a failing listener does not hide the others or leak details.
 - [ ] No secret in the repository, in CI logs, in problem details or in generated files.
