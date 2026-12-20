@@ -98,9 +98,14 @@ public sealed class JwtAuthenticationTests
     [Fact]
     public async Task Other_hmac_algorithms_are_accepted()
     {
+        // HS512 needs a key of at least 512 bits (64 characters here).
+        const string longKey = "a-longer-key-for-hs512-tests-0123456789-ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        var settings = ValidSettings();
+        settings["Authentication:Jwt:SigningKey"] = longKey;
+
         using var response = await GetMeAsync(
-            ValidSettings(),
-            TestTokens.Create(algorithm: SecurityAlgorithms.HmacSha512));
+            settings,
+            TestTokens.Create(key: longKey, algorithm: SecurityAlgorithms.HmacSha512));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
