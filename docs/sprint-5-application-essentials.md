@@ -141,6 +141,7 @@ tests.
 resource routes; 401 and 403 bodies are problem details; `route:list` is not affected.
 
 ### APP-05 — Security defaults
+**Status:** implemented (`SecurityDefaults`, `tests/LaraSharp.Http.Tests`, `docs/security-defaults.md`); verified by CI only.
 **Scope:** `src/LaraSharp.Http/**` and tests.
 **Requirements:** `AddLaraSharpSecurityDefaults()`: HTTPS redirection and HSTS outside development, `X-Content-Type-Options`
 and other basic headers, the built-in rate limiter with a conservative default policy, a request body size limit, CORS only
