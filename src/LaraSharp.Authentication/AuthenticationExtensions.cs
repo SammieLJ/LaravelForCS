@@ -35,7 +35,9 @@ public static class AuthenticationExtensions
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IConfigureOptions<JwtBearerOptions>, ConfigureJwtBearer>());
         services.AddAuthorization();
-        services.TryAddSingleton<IAuthorizationMiddlewareResultHandler, ProblemDetailsAuthorizationResultHandler>();
+        // AddAuthorization registers the default handler with TryAdd, so replace it.
+        services.Replace(
+            ServiceDescriptor.Singleton<IAuthorizationMiddlewareResultHandler, ProblemDetailsAuthorizationResultHandler>());
 
         return services;
     }
