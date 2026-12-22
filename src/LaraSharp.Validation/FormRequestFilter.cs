@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -32,7 +33,10 @@ public static class FormRequestExtensions
             {
                 if (!await request.AuthorizeAsync(http))
                 {
-                    return Results.Problem(statusCode: StatusCodes.Status403Forbidden);
+                    // An unauthenticated caller is asked to sign in (401) when authentication is set up.
+                    return http.User.Identity?.IsAuthenticated != true && await HasChallengeSchemeAsync(http)
+                        ? new UnauthorizedResult()
+                        : Results.Problem(statusCode: StatusCodes.Status403Forbidden);
                 }
 
                 var errors = Validate(request, http.RequestServices);
@@ -43,6 +47,22 @@ public static class FormRequestExtensions
             }
 
             return await next(context);
+        }
+
+        private static async Task<bool> HasChallengeSchemeAsync(HttpContext http) =>
+            http.RequestServices.GetService<IAuthenticationSchemeProvider>() is { } schemes
+            && await schemes.GetDefaultChallengeSchemeAsync() is not null;
+
+        private sealed class UnauthorizedResult : IResult
+        {
+            public async Task ExecuteAsync(HttpContext httpContext)
+            {
+                await httpContext.ChallengeAsync();
+                if (!httpContext.Response.HasStarted && httpContext.Response.ContentLength is null)
+                {
+                    await Results.Problem(statusCode: StatusCodes.Status401Unauthorized).ExecuteAsync(httpContext);
+                }
+            }
         }
 
         private static Dictionary<string, string[]> Validate(FormRequest request, IServiceProvider services)

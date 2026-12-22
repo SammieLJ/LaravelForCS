@@ -9,5 +9,6 @@
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <ProjectReference Include="..\..\src\LaraSharp.Authentication\LaraSharp.Authentication.csproj" />
+    <ProjectReference Include="..\..\src\LaraSharp.Routing\LaraSharp.Routing.csproj" />
   </ItemGroup>
 </Project>
