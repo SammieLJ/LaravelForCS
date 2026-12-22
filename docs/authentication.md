@@ -35,3 +35,26 @@ or use the environment variable `Authentication__Jwt__SigningKey`.
 Signature (HMAC algorithms only for a shared key; unsigned tokens are rejected), expiry (one minute of clock skew),
 audience and issuer. Claims are not renamed, and the `name` claim becomes `User.Identity.Name`. Rejected tokens get a
 plain 401.
+
+## Authorization
+
+Protect a resource with one line, and define the policies once. See [ADR 0008](decisions/0008-authorization-conventions.md).
+
+```csharp
+builder.Services.AddAuthorization(options =>
+{
+    options.AddResourcePolicies("posts", policy => policy.RequireClaim("scope", "posts"));
+    options.AddPolicy("posts.destroy", policy => policy.RequireClaim("scope", "admin")); // one action, separately
+    options.RequireAuthenticatedUserByDefault();   // optional: every route needs a user unless AllowAnonymous()
+});
+
+app.MapResource<PostController, PostRequest>("/posts").AuthorizeResource("posts");
+app.MapGet("/health", () => "ok").AllowAnonymous();
+```
+
+- Actions are guarded by the policies `posts.index`, `posts.show`, `posts.store`, `posts.update` and `posts.destroy`.
+  The name passed to `AuthorizeResource` must be the route name prefix of `MapResource`, otherwise the application fails.
+- Not signed in: 401. Signed in but not allowed: 403. Both bodies are problem details.
+- In a `FormRequest`, call `CheckPolicyAsync(context, "policy", resource)` from `AuthorizeAsync`, for example to let only
+  the owner update (resource-based authorization with an `AuthorizationHandler<TRequirement, TResource>`).
+- `RequireAuthenticatedUserByDefault()` is opt-in for now; generated applications adopt it in APP-08.

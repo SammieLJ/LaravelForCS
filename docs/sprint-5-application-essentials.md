@@ -133,6 +133,7 @@ a depth limit and a collection size limit so a request cannot make validation ex
 readable message for missing or too short keys; no secret in logs or problem details.
 
 ### APP-04 — Authorization conventions
+**Status:** implemented (`ResourceAuthorization`, `RequireAuthenticatedUserByDefault`, `FormRequest.CheckPolicyAsync`, `AuthorizationTests`); verified by CI only.
 **Scope:** `LaraSharp.Authentication` (or `LaraSharp.Authorization` if D1/ADR 0008 prefer a split), `LaraSharp.Routing`,
 tests.
 **Requirements:** as ADR 0008. Per-action policies, fallback policy, `FormRequest` helper, resource-based example.
