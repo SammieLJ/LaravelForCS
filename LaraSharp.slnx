@@ -18,6 +18,7 @@
     <Project Path="tests/LaraSharp.Cli.Tests/LaraSharp.Cli.Tests.csproj" />
     <Project Path="tests/LaraSharp.Hosting.Tests/LaraSharp.Hosting.Tests.csproj" />
     <Project Path="tests/LaraSharp.Validation.Tests/LaraSharp.Validation.Tests.csproj" />
+    <Project Path="tests/LaraSharp.Http.Tests/LaraSharp.Http.Tests.csproj" />
     <Project Path="tests/LaraSharp.Authentication.Tests/LaraSharp.Authentication.Tests.csproj" />
     <Project Path="tests/Blog.Tests/Blog.Tests.csproj" />
   </Folder>
