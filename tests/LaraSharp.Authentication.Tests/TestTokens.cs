@@ -17,10 +17,17 @@ internal static class TestTokens
         string audience = Audience,
         TimeSpan? lifetime = null,
         string algorithm = SecurityAlgorithms.HmacSha256,
-        string subject = "alice")
+        string subject = "alice",
+        IReadOnlyDictionary<string, object>? claims = null)
     {
         var now = DateTime.UtcNow;
         var expires = now + (lifetime ?? TimeSpan.FromMinutes(10));
+        var allClaims = new Dictionary<string, object> { ["name"] = subject, ["sub"] = subject };
+        foreach (var (type, value) in claims ?? new Dictionary<string, object>())
+        {
+            allClaims[type] = value;
+        }
+
         var descriptor = new SecurityTokenDescriptor
         {
             Issuer = issuer,
@@ -28,7 +35,7 @@ internal static class TestTokens
             NotBefore = now.AddMinutes(-30),
             IssuedAt = now.AddMinutes(-30),
             Expires = expires,
-            Claims = new Dictionary<string, object> { ["name"] = subject, ["sub"] = subject },
+            Claims = allClaims,
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
                 algorithm),
