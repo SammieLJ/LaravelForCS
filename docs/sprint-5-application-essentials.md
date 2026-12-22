@@ -149,6 +149,7 @@ when configured. Everything has a documented switch.
 **Acceptance:** tests for headers, 429 after the limit, 413 for an oversized body, and no HSTS in development.
 
 ### APP-06 — Cache prototype
+**Status:** implemented (`LaraSharp.Cache`, `tests/LaraSharp.Cache.Tests`, `docs/caching.md`); verified by CI only.
 **Scope:** new `src/LaraSharp.Cache/**`, tests.
 **Requirements:** as ADR 0009. Key prefix, `RememberAsync`, tags, expiry; cancellation flows through.
 **Acceptance:** hit and miss, concurrent callers run the factory once, tag invalidation, expiry, and a test that
