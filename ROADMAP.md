@@ -52,7 +52,7 @@ migrates and runs in CI.
 
 ## Sprint 5 — Application essentials
 
-Status: in progress. Plan, decisions and task list: `docs/sprint-5-application-essentials.md`. Done: APP-00 (ADRs 0006 to 0011), APP-01 (security review, `docs/security.md`), APP-02 (nested validation), APP-03 (JWT authentication), APP-04 (authorization conventions), APP-05 (security defaults), APP-06 (cache prototype).
+Status: in progress. Plan, decisions and task list: `docs/sprint-5-application-essentials.md`. Done: APP-00 (ADRs 0006 to 0011), APP-01 (security review, `docs/security.md`), APP-02 (nested validation), APP-03 (JWT authentication), APP-04 (authorization conventions), APP-05 (security defaults), APP-06 (cache prototype), APP-07 (events).
 
 - Validation, authentication/authorization conventions, caching, events.
 - Security review and integration tests before convenience APIs are declared stable.
