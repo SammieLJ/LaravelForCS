@@ -259,7 +259,7 @@ public sealed class NewCommandTests : IDisposable
     private string FakeFramework()
     {
         var framework = Path.Combine(_root, "framework");
-        foreach (var project in new[] { "Data", "Hosting", "Http", "Routing" })
+        foreach (var project in new[] { "Authentication", "Data", "Hosting", "Http", "Routing" })
         {
             var directory = Directory.CreateDirectory(Path.Combine(framework, "src", $"LaraSharp.{project}")).FullName;
             File.WriteAllText(Path.Combine(directory, $"LaraSharp.{project}.csproj"), "<Project />");
