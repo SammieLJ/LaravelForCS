@@ -112,12 +112,19 @@ jobs:
           dotnet build "$RUNNER_TEMP/apps/Demo/Demo.csproj" --configuration Release
       - name: Run the generated application
         if: runner.os == 'Linux'
+        env:
+          Authentication__Jwt__SigningKey: ci-only-signing-key-0123456789-abcdefghij
         run: |
           dotnet run --project "$RUNNER_TEMP/apps/Demo/Demo.csproj" --configuration Release --no-build -- --urls http://127.0.0.1:5098 &
           app=$!
           trap 'kill $app' EXIT
-          curl --silent --fail --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:5098/posts
-          curl --silent --fail --request POST --header 'Content-Type: application/json' --data '{"name":"Smoke"}' http://127.0.0.1:5098/posts
+          curl --silent --fail --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:5098/
+          # Anonymous requests are refused, tokens made by both development scripts are accepted.
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:5098/posts)" = 401
+          token=$(bash scripts/dev-token.sh Demo)
+          curl --silent --fail --header "Authorization: Bearer $token" http://127.0.0.1:5098/posts
+          token=$(pwsh -File scripts/dev-token.ps1 Demo posts)
+          curl --silent --fail --header "Authorization: Bearer $token" --header 'Content-Type: application/json' --data '{"name":"Smoke"}' http://127.0.0.1:5098/posts
       - name: End to end with migrations (new, make:resource, make:migration, migrate)
         run: |
           export PATH="$RUNNER_TEMP/tool:$PATH"
@@ -134,12 +141,15 @@ jobs:
           test -f app.db
       - name: Run the migrated application
         if: runner.os == 'Linux'
+        env:
+          Authentication__Jwt__SigningKey: ci-only-signing-key-0123456789-abcdefghij
         run: |
+          token=$(bash scripts/dev-token.sh Shop)
           cd "$RUNNER_TEMP/apps/Shop"
           # The schema comes from the migration, so the sample's EnsureCreated switch is off.
           Database__EnsureCreated=false dotnet run --project Shop.csproj -- --urls http://127.0.0.1:5097 &
           app=$!
           trap 'kill $app' EXIT
-          curl --silent --fail --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:5097/posts
-          curl --silent --fail --request POST --header 'Content-Type: application/json' --data '{"name":"Smoke"}' http://127.0.0.1:5097/categories
-          curl --silent --fail http://127.0.0.1:5097/categories
+          curl --silent --fail --header "Authorization: Bearer $token" --retry 60 --retry-delay 1 --retry-connrefused http://127.0.0.1:5097/posts
+          curl --silent --fail --header "Authorization: Bearer $token" --request POST --header 'Content-Type: application/json' --data '{"name":"Smoke"}' http://127.0.0.1:5097/categories
+          curl --silent --fail --header "Authorization: Bearer $token" http://127.0.0.1:5097/categories

@@ -3,6 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>7b0c2f7e-5d3a-4a7e-9a7f-2f1b8c0d4e11</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
@@ -11,7 +12,10 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/LaraSharp.Authentication/LaraSharp.Authentication.csproj" />
+    <ProjectReference Include="../../src/LaraSharp.Cache/LaraSharp.Cache.csproj" />
     <ProjectReference Include="../../src/LaraSharp.Data/LaraSharp.Data.csproj" />
+    <ProjectReference Include="../../src/LaraSharp.Events/LaraSharp.Events.csproj" />
     <ProjectReference Include="../../src/LaraSharp.Hosting/LaraSharp.Hosting.csproj" />
     <ProjectReference Include="../../src/LaraSharp.Http/LaraSharp.Http.csproj" />
     <ProjectReference Include="../../src/LaraSharp.Routing/LaraSharp.Routing.csproj" />

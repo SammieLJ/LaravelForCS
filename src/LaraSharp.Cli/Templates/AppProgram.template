@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using LaraSharp.Authentication;
 using LaraSharp.Data;
 using LaraSharp.Hosting;
 using LaraSharp.Http;
@@ -9,11 +10,21 @@ using {{Namespace}}.Requests;
 
 var builder = LaraSharpApplication.CreateBuilder(args);
 builder.Services.AddLaraSharpHttp();
+builder.Services.AddLaraSharpSecurityDefaults(builder.Configuration);
+builder.Services.AddLaraSharpAuthentication(builder.Configuration);
+builder.Services.AddAuthorization(options =>
+{
+    // Every route needs a signed-in user unless it is marked with AllowAnonymous().
+    options.RequireAuthenticatedUserByDefault();
+});
 builder.Services.AddLaraSharpData<AppDbContext>((options, connectionString) => options.UseSqlite(connectionString));
 builder.Services.AddScoped<PostController>();
 
 var app = builder.Build();
 app.UseLaraSharpHttp();
+app.UseLaraSharpSecurityDefaults();
+app.UseAuthentication();
+app.UseAuthorization();
 
 // For trying things out only. Use migrations for data you want to keep: see docs/data.md in the framework.
 if (app.Configuration.GetValue<bool>("Database:EnsureCreated"))
@@ -22,7 +33,7 @@ if (app.Configuration.GetValue<bool>("Database:EnsureCreated"))
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreatedAsync();
 }
 
-app.MapGet("/", () => Results.Text("Hello from {{Namespace}}!"));
+app.MapGet("/", () => Results.Text("Hello from {{Namespace}}!")).AllowAnonymous();
 app.MapResource<PostController, PostRequest>("/posts");
 
 await app.RunAsync();

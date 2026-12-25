@@ -1,21 +1,31 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using LaraSharp.Cache.Prototypes;
+using LaraSharp.Events;
 using LaraSharp.Routing;
 using Blog.Data;
+using Blog.Events;
 using Blog.Models;
 using Blog.Requests;
 
 namespace Blog.Controllers;
 
-public sealed class PostController(AppDbContext db) : IResourceController<PostRequest>
+public sealed class PostController(AppDbContext db, IAppCache cache, IEventDispatcher events)
+    : IResourceController<PostRequest>
 {
     // Returns at most 100 items. Add paging before relying on larger lists.
+    // Every permitted caller gets the same list, so the cache key does not contain the caller. If the list ever
+    // depends on who asks, build the key with CacheKey.ForUser.
     public async Task<IResult> Index(CancellationToken cancellationToken) =>
-        Results.Ok(await db.Set<Post>()
-            .AsNoTracking()
-            .OrderBy(item => item.Id)
-            .Take(100)
-            .ToListAsync(cancellationToken));
+        Results.Ok(await cache.RememberAsync(
+            "posts:index",
+            async token => await db.Set<Post>()
+                .AsNoTracking()
+                .OrderBy(item => item.Id)
+                .Take(100)
+                .ToListAsync(token),
+            new CacheEntryOptions { Duration = TimeSpan.FromSeconds(30), Tags = [ForgetCachedPosts.Tag] },
+            cancellationToken));
 
     public async Task<IResult> Show(int id, CancellationToken cancellationToken) =>
         await FindAsync(id, cancellationToken) is { } item ? Results.Ok(item) : Results.NotFound();
@@ -25,6 +35,7 @@ public sealed class PostController(AppDbContext db) : IResourceController<PostRe
         var item = new Post { Name = input.Name };
         db.Add(item);
         await db.SaveChangesAsync(cancellationToken);
+        await events.DispatchAsync(new PostChanged(item.Id), cancellationToken);
         return Results.CreatedAtRoute("posts.show", new { id = item.Id }, item);
     }
 
@@ -37,6 +48,7 @@ public sealed class PostController(AppDbContext db) : IResourceController<PostRe
 
         item.Name = input.Name;
         await db.SaveChangesAsync(cancellationToken);
+        await events.DispatchAsync(new PostChanged(item.Id), cancellationToken);
         return Results.Ok(item);
     }
 
@@ -49,6 +61,7 @@ public sealed class PostController(AppDbContext db) : IResourceController<PostRe
 
         db.Remove(item);
         await db.SaveChangesAsync(cancellationToken);
+        await events.DispatchAsync(new PostChanged(item.Id), cancellationToken);
         return Results.NoContent();
     }
 

@@ -1,5 +1,11 @@
 {
   "ConnectionStrings": {
     "Default": "Data Source=app.db"
+  },
+  "Authentication": {
+    "Jwt": {
+      "Issuer": "{{Namespace}}",
+      "Audience": "{{Namespace}}"
+    }
   }
 }

@@ -19,8 +19,15 @@ public sealed class SecurityTests : IClassFixture<WebApplicationFactory<Program>
         {
             builder.UseSetting("ConnectionStrings:Default", $"Data Source={_database};Pooling=False");
             builder.UseSetting("Database:EnsureCreated", "true");
+            builder.UseSetting("Authentication:Jwt:Authority", "");
+            builder.UseSetting("Authentication:Jwt:Issuer", TestToken.Issuer);
+            builder.UseSetting("Authentication:Jwt:Audience", TestToken.Issuer);
+            builder.UseSetting("Authentication:Jwt:SigningKey", TestToken.Key);
+            builder.UseSetting("SecurityDefaults:RateLimit:Enabled", "false");
         });
     }
+
+    private HttpClient SignedInClient() => TestToken.SignIn(_factory.CreateClient(), "posts");
 
     public void Dispose()
     {
@@ -32,7 +39,7 @@ public sealed class SecurityTests : IClassFixture<WebApplicationFactory<Program>
     [Fact]
     public async Task Store_IgnoresFieldsTheRequestDoesNotDeclare()
     {
-        using var client = _factory.CreateClient();
+        using var client = SignedInClient();
 
         using var response = await client.PostAsJsonAsync("/posts", new { name = "Mine", id = 999 });
 
@@ -46,7 +53,7 @@ public sealed class SecurityTests : IClassFixture<WebApplicationFactory<Program>
     [Fact]
     public async Task Index_ReturnsAtMost100Items()
     {
-        using var client = _factory.CreateClient();
+        using var client = SignedInClient();
         for (var index = 0; index < 101; index++)
         {
             using var created = await client.PostAsJsonAsync("/posts", new { name = $"Post {index}" });
@@ -66,7 +73,7 @@ public sealed class SecurityTests : IClassFixture<WebApplicationFactory<Program>
     [InlineData("/posts/-1")]
     public async Task Show_RejectsUnusableIdentifiers(string path)
     {
-        using var client = _factory.CreateClient();
+        using var client = SignedInClient();
 
         using var response = await client.GetAsync(path);
 
@@ -76,7 +83,7 @@ public sealed class SecurityTests : IClassFixture<WebApplicationFactory<Program>
     [Fact]
     public async Task Store_RejectsTooLongNames_WithoutEchoingTheValue()
     {
-        using var client = _factory.CreateClient();
+        using var client = SignedInClient();
         var name = new string('x', 121);
 
         using var response = await client.PostAsJsonAsync("/posts", new { name });
