@@ -16,8 +16,9 @@ Two changes were made by hand because the sample lives inside this repository:
 - `Blog.csproj` has no package versions. The repository manages them in `Directory.Packages.props`.
 - The test project `tests/Blog.Tests` has a project file written by hand (the tool generates the test class only).
 
-`BlogSampleTests` in `tests/LaraSharp.Cli.Tests` checks that the generated files match the templates, so the
-sample cannot drift from what the tool writes.
+`BlogSampleTests` in `tests/LaraSharp.Cli.Tests` checks that the generated files match the templates, except
+`PostController.cs` and `Program.cs`, which are extended as described below. `Program.cs` must still contain every
+line that `new` writes.
 
 ## What is added by hand
 

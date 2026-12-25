@@ -47,6 +47,10 @@ cd Blog && dotnet run
 trying things out, and only in Development (`appsettings.Development.json`, selected by `Properties/launchSettings.json`);
 use migrations for data you keep.
 
+The application refuses anonymous requests, applies the [security defaults](security-defaults.md) and needs a token
+signing key (or an identity provider) to start: the project gets a `UserSecretsId`, and no key is written into its
+files. See [getting started](getting-started.md).
+
 - The name becomes the namespace. Use letters, digits and underscores, with dots between parts. Names whose
   first part is `Post`, `Program`, `Results`, `Task`, `LaraSharp`, `Microsoft` or `System` are refused.
 - `--framework-path <dir>` points at a checkout of this repository and writes project references to it. The
