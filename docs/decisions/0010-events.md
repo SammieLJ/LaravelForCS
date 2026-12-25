@@ -1,6 +1,6 @@
 # ADR 0010: Events
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-20
 - **Needed by:** APP-07 (D4: an in-process dispatcher is enough)
 
