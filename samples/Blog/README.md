@@ -19,21 +19,36 @@ Two changes were made by hand because the sample lives inside this repository:
 `BlogSampleTests` in `tests/LaraSharp.Cli.Tests` checks that the generated files match the templates, so the
 sample cannot drift from what the tool writes.
 
+## What is added by hand
+
+On top of the generated files (Sprint 5):
+
+- a policy per resource: the token needs the claim `permission` with the value `posts` or `categories`;
+- the post list is cached for up to 30 seconds (`Controllers/PostController.cs`);
+- creating, updating or deleting a post raises `PostChanged`, and a listener in `Events/` drops the cached list.
+
+The cache is in the memory of one process. With several instances, another instance can serve the old list until the
+entry expires.
+
 ## Run it
 
+From the repository root:
+
 ```bash
+export Authentication__Jwt__SigningKey="$(openssl rand -base64 48)"
 dotnet run --project samples/Blog
 ```
 
-Then call it, for example:
+In a second terminal with the same `Authentication__Jwt__SigningKey`:
 
 ```bash
-curl http://localhost:5000/posts
-curl -X POST -H 'Content-Type: application/json' -d '{"name":"First"}' http://localhost:5000/categories
+TOKEN="$(scripts/dev-token.sh Blog posts categories)"     # PowerShell: scripts/dev-token.ps1 Blog posts categories
+curl -H "Authorization: Bearer $TOKEN" http://localhost:5000/posts
+curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"name":"First"}' http://localhost:5000/categories
 ```
 
 The port is printed on start. In Development (what `dotnet run` uses) the sample creates its SQLite database on start (`Database:EnsureCreated` in `appsettings.Development.json`), which is
-only for trying it out.
+only for trying it out. The environment variable wins over user secrets.
 
 ## Use migrations instead
 

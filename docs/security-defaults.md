@@ -1,6 +1,7 @@
 # Security defaults
 
-`LaraSharp.Http` ships conservative defaults for the HTTP edge. Each part has a switch.
+`LaraSharp.Http` ships conservative defaults for the HTTP edge. Each part has a switch. Applications made with
+`larasharp new` use them.
 
 ```csharp
 builder.Services.AddLaraSharpHttp();

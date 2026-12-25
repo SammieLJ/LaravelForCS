@@ -163,6 +163,7 @@ documents the caller-specific key rule. Marked as a prototype.
 aggregate exception carries all failures, no listener means no error.
 
 ### APP-08 — Sample and generators
+**Status:** implemented (`samples/Blog`, `new` and `make:test` templates, `scripts/dev-token.*`); verified by CI only.
 **Scope:** `samples/Blog`, `tests/Blog.Tests`, CLI templates only where APP-01/APP-04 decided.
 **Requirements:** Blog gets JWT authentication with a policy per resource, a cached list with invalidation on change, and
 an event listener. Generated applications follow the D2 decision. Template changes keep `BlogSampleTests` green.
