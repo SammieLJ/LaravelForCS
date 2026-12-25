@@ -29,6 +29,7 @@ The sample serves `GET /` and a `/posts` resource with validation. Run it with `
 - `src/LaraSharp.Validation` — form requests (nested validation, policy checks).
 - `src/LaraSharp.Authentication` — [JWT bearer validation and authorization defaults](docs/authentication.md).
 - `src/LaraSharp.Cache` — [caching prototype](docs/caching.md) over HybridCache.
+- `src/LaraSharp.Events` — [in-process events](docs/events.md).
 - `src/LaraSharp.Cli` — command-line tool: generators, `new`, `route:list`, migration wrappers ([CLI](docs/cli.md)).
 - `src/LaraSharp.Data` — [Entity Framework Core conventions](docs/data.md).
 - `samples/LaraSharp.Web` — minimal runnable example.
@@ -60,6 +61,7 @@ Then request `http://localhost:5000/` (or the address printed by ASP.NET Core). 
 - [Authentication and authorization](docs/authentication.md)
 - [Security defaults](docs/security-defaults.md)
 - [Caching (prototype)](docs/caching.md)
+- [Events](docs/events.md)
 - [Roadmap](ROADMAP.md)
 - [Contributing](CONTRIBUTING.md)
 - [License recommendation note](LICENSE-RECOMMENDATION.md)

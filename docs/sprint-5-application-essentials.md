@@ -156,6 +156,7 @@ when configured. Everything has a documented switch.
 documents the caller-specific key rule. Marked as a prototype.
 
 ### APP-07 — Events
+**Status:** implemented (`LaraSharp.Events`, `tests/LaraSharp.Events.Tests`, `docs/events.md`); verified by CI only.
 **Scope:** new `src/LaraSharp.Events/**`, tests.
 **Requirements:** as ADR 0010.
 **Acceptance:** order of listeners, scoped services, cancellation, a failing listener does not stop others and the
