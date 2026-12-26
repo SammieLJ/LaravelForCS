@@ -41,12 +41,10 @@ cd Blog
 `new` creates `Blog/` with a project file, `Program.cs`, `appsettings.json` and a sample `Post` resource.
 
 The application refuses anonymous requests and does not start without a key to check tokens with. It never writes the
-key into the project; keep it in user secrets. For local work, make a random one and keep it in a variable too, so that
-you can create a token with it:
+key into the project; keep it in user secrets. For local work, store a random one:
 
 ```sh
-export Authentication__Jwt__SigningKey="$(openssl rand -base64 48)"
-dotnet user-secrets set "Authentication:Jwt:SigningKey" "$Authentication__Jwt__SigningKey"
+dotnet user-secrets set "Authentication:Jwt:SigningKey" "$(openssl rand -base64 48)"
 dotnet run
 ```
 
@@ -55,17 +53,16 @@ In PowerShell:
 ```powershell
 $bytes = New-Object byte[] 48
 [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
-$env:Authentication__Jwt__SigningKey = [Convert]::ToBase64String($bytes)
-dotnet user-secrets set "Authentication:Jwt:SigningKey" $env:Authentication__Jwt__SigningKey
+dotnet user-secrets set "Authentication:Jwt:SigningKey" ([Convert]::ToBase64String($bytes))
 dotnet run
 ```
 
-The application prints its address on start (usually `http://localhost:5000`). In a second terminal, set
-`Authentication__Jwt__SigningKey` to the same value (`dotnet user-secrets list` shows it), create a one-hour
-development token and call the application:
+The application prints its address on start (usually `http://localhost:5000`). In a second terminal, in the same
+folder, create a one-hour development token and call the application. `--project` reads the key from user secrets:
 
 ```sh
-TOKEN="$(/path/to/LaravelForCS/scripts/dev-token.sh Blog)"      # PowerShell: $token = /path/to/LaravelForCS/scripts/dev-token.ps1 Blog
+TOKEN="$(/path/to/LaravelForCS/scripts/dev-token.sh --project . Blog)"
+# PowerShell: $token = C:\path\to\LaravelForCS\scripts\dev-token.ps1 -Project . Blog
 curl http://localhost:5000/                                      # open to everyone
 curl -i http://localhost:5000/posts                              # 401 without a token
 curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"name":"First post"}' http://localhost:5000/posts
@@ -74,7 +71,8 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{
 ```
 
 In Windows PowerShell use `curl.exe` and `$token`. If PowerShell refuses to run the script, start it with
-`powershell -ExecutionPolicy Bypass -File ...`.
+`powershell -ExecutionPolicy Bypass -File ...`. An `Authentication__Jwt__SigningKey` environment variable in the
+application's terminal wins over user secrets, so do not set it when you use `--project`.
 
 The script is only for trying things out. A real application gets tokens from an identity provider: set
 `Authentication:Jwt:Authority` to it instead of a signing key. See [authentication](authentication.md).

@@ -125,6 +125,27 @@ jobs:
           curl --silent --fail --header "Authorization: Bearer $token" http://127.0.0.1:5098/posts
           token=$(pwsh -File scripts/dev-token.ps1 Demo posts)
           curl --silent --fail --header "Authorization: Bearer $token" --header 'Content-Type: application/json' --data '{"name":"Smoke"}' http://127.0.0.1:5098/posts
+          # The key can also come from user secrets.
+          dotnet user-secrets set "Authentication:Jwt:SigningKey" "$Authentication__Jwt__SigningKey" --project "$RUNNER_TEMP/apps/Demo"
+          token=$(Authentication__Jwt__SigningKey= bash scripts/dev-token.sh --project "$RUNNER_TEMP/apps/Demo" Demo)
+          curl --silent --fail --header "Authorization: Bearer $token" http://127.0.0.1:5098/posts
+      - name: Call the generated application from Windows PowerShell with a key from user secrets
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $project = Join-Path $env:RUNNER_TEMP 'apps\Demo'
+          $bytes = New-Object byte[] 48
+          [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+          dotnet user-secrets set "Authentication:Jwt:SigningKey" ([Convert]::ToBase64String($bytes)) --project $project
+          $app = Start-Process dotnet -PassThru -NoNewWindow -ArgumentList 'run', '--project', "$project\Demo.csproj", '--configuration', 'Release', '--no-build', '--', '--urls', 'http://127.0.0.1:5096'
+          try {
+            curl.exe --silent --retry 30 --retry-delay 1 --retry-connrefused http://127.0.0.1:5096/
+            $token = .\scripts\dev-token.ps1 -Project $project Demo posts
+            $status = curl.exe --silent --output NUL --write-out '%{http_code}' -H "Authorization: Bearer $token" http://127.0.0.1:5096/posts
+            if ($status -ne '200') { throw "Expected 200 with a development token, got $status." }
+          } finally {
+            taskkill /T /F /PID $app.Id
+          }
       - name: End to end with migrations (new, make:resource, make:migration, migrate)
         run: |
           export PATH="$RUNNER_TEMP/tool:$PATH"

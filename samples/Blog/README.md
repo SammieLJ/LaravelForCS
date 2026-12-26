@@ -33,23 +33,25 @@ entry expires.
 
 ## Run it
 
-From the repository root:
+From the repository root, store a signing key once (bash; for PowerShell see `docs/getting-started.md`):
 
 ```bash
-export Authentication__Jwt__SigningKey="$(openssl rand -base64 48)"
+dotnet user-secrets set "Authentication:Jwt:SigningKey" "$(openssl rand -base64 48)" --project samples/Blog
 dotnet run --project samples/Blog
 ```
 
-In a second terminal with the same `Authentication__Jwt__SigningKey`:
+In a second terminal:
 
 ```bash
-TOKEN="$(scripts/dev-token.sh Blog posts categories)"     # PowerShell: scripts/dev-token.ps1 Blog posts categories
+TOKEN="$(scripts/dev-token.sh --project samples/Blog Blog posts categories)"
+# PowerShell: $token = .\scripts\dev-token.ps1 -Project samples/Blog Blog posts categories
 curl -H "Authorization: Bearer $TOKEN" http://localhost:5000/posts
 curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"name":"First"}' http://localhost:5000/categories
 ```
 
 The port is printed on start. In Development (what `dotnet run` uses) the sample creates its SQLite database on start (`Database:EnsureCreated` in `appsettings.Development.json`), which is
-only for trying it out. The environment variable wins over user secrets.
+only for trying it out. An `Authentication__Jwt__SigningKey`
+environment variable wins over user secrets.
 
 ## Use migrations instead
 

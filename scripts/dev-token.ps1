@@ -1,13 +1,22 @@
-# Prints a one-hour token for LOCAL DEVELOPMENT, signed with the key in $env:Authentication__Jwt__SigningKey.
-# Real applications get tokens from an identity provider.
-# Usage: scripts/dev-token.ps1 <issuer-and-audience> [permission ...]
+# Prints a one-hour token for LOCAL DEVELOPMENT. Real applications get tokens from an identity provider.
+# With -Project the signing key is read from that project's user secrets; otherwise from
+# $env:Authentication__Jwt__SigningKey.
+# Usage: scripts/dev-token.ps1 [-Project <dir>] <issuer-and-audience> [permission ...]
 param(
     [Parameter(Mandatory = $true, Position = 0)][string] $Issuer,
-    [Parameter(ValueFromRemainingArguments = $true)][string[]] $Permission
+    [Parameter(ValueFromRemainingArguments = $true)][string[]] $Permission,
+    [string] $Project
 )
 $ErrorActionPreference = 'Stop'
-$key = $env:Authentication__Jwt__SigningKey
-if (-not $key) { throw 'Set $env:Authentication__Jwt__SigningKey to the key the application uses.' }
+if ($Project) {
+    $name = 'Authentication:Jwt:SigningKey = '
+    $line = dotnet user-secrets list --project $Project | Where-Object { $_.StartsWith($name) } | Select-Object -First 1
+    if (-not $line) { throw "No Authentication:Jwt:SigningKey in the user secrets of '$Project'." }
+    $key = $line.Substring($name.Length)
+} else {
+    $key = $env:Authentication__Jwt__SigningKey
+    if (-not $key) { throw 'Use -Project <dir>, or set $env:Authentication__Jwt__SigningKey to the key the application uses.' }
+}
 
 function ConvertTo-Base64Url([byte[]] $Bytes) {
     [Convert]::ToBase64String($Bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_')

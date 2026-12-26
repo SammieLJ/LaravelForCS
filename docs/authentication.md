@@ -62,6 +62,7 @@ app.MapGet("/health", () => "ok").AllowAnonymous();
 
 ## Local development tokens
 
-`scripts/dev-token.sh` and `scripts/dev-token.ps1` print a one-hour HS256 token signed with the key in the
-`Authentication__Jwt__SigningKey` environment variable: `dev-token.sh <issuer-and-audience> [permission ...]`. They are
+`scripts/dev-token.sh` and `scripts/dev-token.ps1` print a one-hour HS256 token:
+`dev-token.sh [--project <dir>] <issuer-and-audience> [permission ...]` (PowerShell: `-Project <dir>`). With a project the
+key comes from its user secrets, otherwise from the `Authentication__Jwt__SigningKey` environment variable. They are
 helpers for trying an application on your machine. The framework packages do not issue tokens.
