@@ -36,18 +36,48 @@ Go to the folder where the application should live and run, with the path to you
 ```sh
 larasharp new Blog --framework-path /path/to/LaravelForCS
 cd Blog
+```
+
+`new` creates `Blog/` with a project file, `Program.cs`, `appsettings.json` and a sample `Post` resource.
+
+The application refuses anonymous requests and does not start without a key to check tokens with. It never writes the
+key into the project; keep it in user secrets. For local work, make a random one and keep it in a variable too, so that
+you can create a token with it:
+
+```sh
+export Authentication__Jwt__SigningKey="$(openssl rand -base64 48)"
+dotnet user-secrets set "Authentication:Jwt:SigningKey" "$Authentication__Jwt__SigningKey"
 dotnet run
 ```
 
-`new` creates `Blog/` with a project file, `Program.cs`, `appsettings.json` and a sample `Post` resource. The application
-prints its address on start (usually `http://localhost:5000`). Try it:
+In PowerShell:
+
+```powershell
+$bytes = New-Object byte[] 48
+[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+$env:Authentication__Jwt__SigningKey = [Convert]::ToBase64String($bytes)
+dotnet user-secrets set "Authentication:Jwt:SigningKey" $env:Authentication__Jwt__SigningKey
+dotnet run
+```
+
+The application prints its address on start (usually `http://localhost:5000`). In a second terminal, set
+`Authentication__Jwt__SigningKey` to the same value (`dotnet user-secrets list` shows it), create a one-hour
+development token and call the application:
 
 ```sh
-curl http://localhost:5000/
-curl -X POST -H 'Content-Type: application/json' -d '{"name":"First post"}' http://localhost:5000/posts
-curl http://localhost:5000/posts
-curl -X POST -H 'Content-Type: application/json' -d '{"name":""}' http://localhost:5000/posts   # 422 with the validation errors
+TOKEN="$(/path/to/LaravelForCS/scripts/dev-token.sh Blog)"      # PowerShell: $token = /path/to/LaravelForCS/scripts/dev-token.ps1 Blog
+curl http://localhost:5000/                                      # open to everyone
+curl -i http://localhost:5000/posts                              # 401 without a token
+curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"name":"First post"}' http://localhost:5000/posts
+curl -H "Authorization: Bearer $TOKEN" http://localhost:5000/posts
+curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"name":""}' http://localhost:5000/posts   # 422
 ```
+
+In Windows PowerShell use `curl.exe` and `$token`. If PowerShell refuses to run the script, start it with
+`powershell -ExecutionPolicy Bypass -File ...`.
+
+The script is only for trying things out. A real application gets tokens from an identity provider: set
+`Authentication:Jwt:Authority` to it instead of a signing key. See [authentication](authentication.md).
 
 In Development, which `dotnet run` uses through `Properties/launchSettings.json`, the application creates its SQLite database `app.db` when it starts (`Database:EnsureCreated` in `appsettings.Development.json`). In other environments it does not. That is only for trying
 things out; step 6 replaces it with migrations.
@@ -66,13 +96,15 @@ builder.Services.AddScoped<Blog.Controllers.CategoryController>();   // before b
 app.MapResource<Blog.Controllers.CategoryController, Blog.Requests.CategoryRequest>("/categories");   // after
 ```
 
-Run again and use `/categories` the same way as `/posts`. The resource has five routes; see them with:
+Run again and use `/categories` the same way as `/posts`, with a token (every route needs one unless it says
+`AllowAnonymous()`). The resource has five routes; see them with:
 
 ```sh
 larasharp route:list --project .
 ```
 
-`route:list` starts the application to read its routes, so its startup code runs.
+`route:list` starts the application to read its routes, so its startup code runs (and it needs the signing key from
+user secrets).
 
 Use the other generators when you only need one part: `make:model`, `make:request`, `make:controller` and `make:test`.
 Nothing is overwritten: a command that would replace a file stops without writing anything.
@@ -123,8 +155,8 @@ The `--tests` directory must already exist, and the namespace defaults to its fo
 
 ## Limits to know about
 
-- The framework is a scaffold and is not production-ready. Public APIs may change. There is no authentication, caching
-  or event system yet (Sprint 5 on the [roadmap](../ROADMAP.md)).
+- The framework is a scaffold and is not production-ready. Public APIs may change. New applications include
+  token authentication; [caching](caching.md) is a prototype and [events](events.md) run in process only.
 - Generated resources use integer keys, one input type, and return at most 100 items from the list action.
 - Request validation covers nested objects, collection items and dictionary values (keys like `items[0].name`) up to
   `FormRequestOptions` limits: depth 8, 1000 items per collection, 10000 objects per request.
@@ -136,4 +168,5 @@ The `--tests` directory must already exist, and the namespace defaults to its fo
 
 - [CLI reference](cli-reference.md) and [CLI details](cli.md)
 - [Data access](data.md) and [HTTP, routing and validation](http-and-routing.md)
+- [Authentication and authorization](authentication.md), [security defaults](security-defaults.md), [caching](caching.md), [events](events.md)
 - [Architecture](../ARCHITECTURE.md), [roadmap](../ROADMAP.md) and [contributing](../CONTRIBUTING.md)

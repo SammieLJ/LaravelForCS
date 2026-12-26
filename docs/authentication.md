@@ -57,4 +57,11 @@ app.MapGet("/health", () => "ok").AllowAnonymous();
 - Not signed in: 401. Signed in but not allowed: 403. Both bodies are problem details.
 - In a `FormRequest`, call `CheckPolicyAsync(context, "policy", resource)` from `AuthorizeAsync`, for example to let only
   the owner update (resource-based authorization with an `AuthorizationHandler<TRequirement, TResource>`).
-- `RequireAuthenticatedUserByDefault()` is opt-in for now; generated applications adopt it in APP-08.
+- Applications made with `larasharp new` turn on `RequireAuthenticatedUserByDefault()`. `samples/Blog` also shows a
+  policy per resource.
+
+## Local development tokens
+
+`scripts/dev-token.sh` and `scripts/dev-token.ps1` print a one-hour HS256 token signed with the key in the
+`Authentication__Jwt__SigningKey` environment variable: `dev-token.sh <issuer-and-audience> [permission ...]`. They are
+helpers for trying an application on your machine. The framework packages do not issue tokens.

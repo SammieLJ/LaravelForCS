@@ -11,7 +11,7 @@ namespace LaraSharp.Cli;
 /// </remarks>
 public sealed partial class NewCommand : ICommand
 {
-    private static readonly string[] FrameworkProjects = ["Data", "Hosting", "Http", "Routing"];
+    private static readonly string[] FrameworkProjects = ["Authentication", "Data", "Hosting", "Http", "Routing"];
 
     // The first part of the name becomes a namespace. These would hide types the generated code uses.
     private static readonly string[] ReservedNames = ["Post", "Program", "Results", "Task", "LaraSharp", "Microsoft", "System"];
@@ -130,11 +130,15 @@ public sealed partial class NewCommand : ICommand
             // The resource is generated first: it fails without writing when a name is unusable.
             var created = ResourceGenerator.Generate(new ResourceOptions("Post", projectDirectory, name)).ToList();
 
+            // Lets `dotnet user-secrets` keep the signing key outside the project folder.
+            var secretsId = Guid.NewGuid().ToString("D");
+
             foreach (var file in files)
             {
                 var content = ResourceGenerator.ReadTemplate(file.Template)
                     .Replace("{{Namespace}}", name)
-                    .Replace("{{References}}", references);
+                    .Replace("{{References}}", references)
+                    .Replace("{{UserSecretsId}}", secretsId);
                 Directory.CreateDirectory(Path.GetDirectoryName(file.Path)!);
                 File.WriteAllText(file.Path, content);
                 created.Add(file.Path);
@@ -152,9 +156,10 @@ public sealed partial class NewCommand : ICommand
         }
 
         output.WriteLine();
-        output.WriteLine("Run it:");
+        output.WriteLine("Set a signing key (the application does not start without one), then run it:");
+        output.WriteLine($"  dotnet user-secrets set \"Authentication:Jwt:SigningKey\" \"<at least 32 random characters>\" --project {projectDirectory}");
         output.WriteLine($"  dotnet run --project {projectDirectory}");
-        output.WriteLine("Then open /posts. In Development (what dotnet run uses) the application creates its SQLite database");
+        output.WriteLine("/posts needs a bearer token; see docs/getting-started.md. In Development (what dotnet run uses) the application creates its SQLite database");
         output.WriteLine("on start (Database:EnsureCreated in appsettings.Development.json); outside Development it does not.");
         output.WriteLine("Use migrations for data you want to keep. See docs/data.md.");
         return 0;

@@ -49,6 +49,21 @@ public sealed class NewCommandTests : IDisposable
     }
 
     [Fact]
+    public void DeniesAnonymousAccessByDefault_AndWritesNoSigningKey()
+    {
+        Run("new", "Blog", "--output", _root, "--framework-version", "1.0.0");
+
+        var program = File.ReadAllText(Path.Combine(_root, "Blog", "Program.cs"));
+        var project = File.ReadAllText(Path.Combine(_root, "Blog", "Blog.csproj"));
+
+        Assert.Contains("options.RequireAuthenticatedUserByDefault();", program, StringComparison.Ordinal);
+        Assert.Contains("app.UseLaraSharpSecurityDefaults();", program, StringComparison.Ordinal);
+        Assert.Contains("LaraSharp.Authentication", project, StringComparison.Ordinal);
+        Assert.Contains("<UserSecretsId>", project, StringComparison.Ordinal);
+        Assert.DoesNotContain("SigningKey", ReadAll(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void UsesTheNameAsTheNamespace()
     {
         Run("new", "Acme.Blog", "--output", _root, "--framework-version", "1.0.0");
@@ -69,7 +84,7 @@ public sealed class NewCommandTests : IDisposable
         Run("new", "Blog", "--output", _root, "--framework-version", "1.2.3-preview.1");
 
         var project = File.ReadAllText(Path.Combine(_root, "Blog", "Blog.csproj"));
-        foreach (var package in new[] { "Data", "Hosting", "Http", "Routing" })
+        foreach (var package in new[] { "Authentication", "Data", "Hosting", "Http", "Routing" })
         {
             Assert.Contains(
                 $"<PackageReference Include=\"LaraSharp.{package}\" Version=\"1.2.3-preview.1\" />",
@@ -244,7 +259,7 @@ public sealed class NewCommandTests : IDisposable
     private string FakeFramework()
     {
         var framework = Path.Combine(_root, "framework");
-        foreach (var project in new[] { "Data", "Hosting", "Http", "Routing" })
+        foreach (var project in new[] { "Authentication", "Data", "Hosting", "Http", "Routing" })
         {
             var directory = Directory.CreateDirectory(Path.Combine(framework, "src", $"LaraSharp.{project}")).FullName;
             File.WriteAllText(Path.Combine(directory, $"LaraSharp.{project}.csproj"), "<Project />");
