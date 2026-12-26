@@ -170,6 +170,7 @@ an event listener. Generated applications follow the D2 decision. Template chang
 **Acceptance:** Blog tests cover 401/403/200, cache invalidation and the event; the end-to-end CI job still passes.
 
 ### APP-09 — Security tests and second review
+**Status:** implemented (findings 11 to 20 in `docs/security.md`, API status in the ROADMAP); self-review, verified by CI.
 **Scope:** tests, `docs/security.md`.
 **Requirements:** repeat the checklist against the new code; add the missing integration tests; decide for each new API
 whether it stays a prototype. Nothing is called stable without a passed review.
