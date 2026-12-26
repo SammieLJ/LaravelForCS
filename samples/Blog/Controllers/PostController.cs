@@ -35,7 +35,7 @@ public sealed class PostController(AppDbContext db, IAppCache cache, IEventDispa
         var item = new Post { Name = input.Name };
         db.Add(item);
         await db.SaveChangesAsync(cancellationToken);
-        await events.DispatchAsync(new PostChanged(item.Id), cancellationToken);
+        await RaiseChangedAsync(item.Id);
         return Results.CreatedAtRoute("posts.show", new { id = item.Id }, item);
     }
 
@@ -48,7 +48,7 @@ public sealed class PostController(AppDbContext db, IAppCache cache, IEventDispa
 
         item.Name = input.Name;
         await db.SaveChangesAsync(cancellationToken);
-        await events.DispatchAsync(new PostChanged(item.Id), cancellationToken);
+        await RaiseChangedAsync(item.Id);
         return Results.Ok(item);
     }
 
@@ -61,9 +61,12 @@ public sealed class PostController(AppDbContext db, IAppCache cache, IEventDispa
 
         db.Remove(item);
         await db.SaveChangesAsync(cancellationToken);
-        await events.DispatchAsync(new PostChanged(item.Id), cancellationToken);
+        await RaiseChangedAsync(item.Id);
         return Results.NoContent();
     }
+
+    // The change is already saved, so a client that goes away must not stop the listeners.
+    private Task RaiseChangedAsync(int id) => events.DispatchAsync(new PostChanged(id), CancellationToken.None);
 
     private ValueTask<Post?> FindAsync(int id, CancellationToken cancellationToken) =>
         db.Set<Post>().FindAsync([id], cancellationToken);

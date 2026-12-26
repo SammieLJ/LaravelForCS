@@ -52,10 +52,29 @@ migrates and runs in CI.
 
 ## Sprint 5 — Application essentials
 
-Status: in progress. Plan, decisions and task list: `docs/sprint-5-application-essentials.md`. Done: APP-00 (ADRs 0006 to 0011), APP-01 (security review, `docs/security.md`), APP-02 (nested validation), APP-03 (JWT authentication), APP-04 (authorization conventions), APP-05 (security defaults), APP-06 (cache prototype), APP-07 (events), APP-08 (sample and generators).
+Status: in progress. Plan, decisions and task list: `docs/sprint-5-application-essentials.md`. Done: APP-00 (ADRs 0006 to 0011), APP-01 (security review, `docs/security.md`), APP-02 (nested validation), APP-03 (JWT authentication), APP-04 (authorization conventions), APP-05 (security defaults), APP-06 (cache prototype), APP-07 (events), APP-08 (sample and generators), APP-09 (second security review).
 
 - Validation, authentication/authorization conventions, caching, events.
 - Security review and integration tests before convenience APIs are declared stable.
+
+## API status
+
+No package is published and **no API is declared stable** (decision D5; the security review was not independent).
+"Provisional" means intended to stay, but it may still change before the first preview. "Prototype" means its shape is
+being tried out.
+
+| Package | APIs | Status |
+|---|---|---|
+| `LaraSharp.Abstractions`, `LaraSharp.Hosting` | application builder | Provisional |
+| `LaraSharp.Http` | error policy, `HttpException`, security defaults | Provisional |
+| `LaraSharp.Routing` | resource routes, `AuthorizeResource`, route inspection | Provisional |
+| `LaraSharp.Validation` | `FormRequest`, filter, limits | Provisional |
+| `LaraSharp.Authentication` | JWT setup, fallback policy | Provisional |
+| `LaraSharp.Events` | dispatcher and listeners | Provisional |
+| `LaraSharp.Data` | `ConventionDbContext`, conventions | Provisional |
+| `LaraSharp.Data.Prototypes` | `ModelSet`, pagination | Prototype |
+| `LaraSharp.Cache.Prototypes` | `IAppCache`, `CacheKey` | Prototype |
+| `larasharp` tool | commands and templates | Provisional |
 
 ## Later
 
