@@ -24,3 +24,10 @@ await dispatcher.DispatchAsync(new PostPublished(post.Id), cancellationToken);
 - Listeners are chosen by the type you dispatch (`TEvent`), not by the run-time type of the object.
 - There is **no queue, persistence or retry**. The caller waits for the listeners, and work is lost if the process
   stops. Work that must happen needs a queue, which this package does not provide.
+
+## In the sample
+
+`samples/Blog` raises `PostChanged` after a post is created, updated or deleted
+([controller](../samples/Blog/Controllers/PostController.cs)), and
+[`ForgetCachedPosts`](../samples/Blog/Events/ForgetCachedPosts.cs) drops the cached list. The controller dispatches with
+`CancellationToken.None`: the change is already saved, so a client that goes away must not stop the listeners.

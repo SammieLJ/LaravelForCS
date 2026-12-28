@@ -8,9 +8,9 @@ Build modern web applications with the simplicity of Laravel and the power of .N
 
 LaraSharp is an independent, modular .NET web framework project exploring a productive, convention-friendly application experience on top of ASP.NET Core and Entity Framework Core. It is not affiliated with Laravel or its maintainers.
 
-**Status:** foundation scaffold; not production-ready.  
+**Status:** early development; no package is published and no API is stable. Not production-ready.  
 **Target:** .NET 10 LTS / C# 14.  
-**Data direction:** hybrid EF Core integration; the first sprint does not implement an ORM facade.
+**Data direction:** EF Core stays in charge; a thin model facade exists as a prototype.
 
 ## Getting started
 
@@ -18,7 +18,7 @@ New here? [docs/getting-started.md](docs/getting-started.md) goes from installin
 
 ## Current proof of life
 
-The sample serves `GET /` and a `/posts` resource with validation. Run it with `dotnet run --project samples/LaraSharp.Web`. It listens on `http://localhost:5199`; to use another port, append `--no-launch-profile -- --urls http://localhost:PORT`. `samples/Blog` is a larger example made with the command-line tool. See [HTTP, routing, validation and generators](docs/http-and-routing.md).
+The sample serves `GET /` and a `/posts` resource with validation. Run it with `dotnet run --project samples/LaraSharp.Web`. It listens on `http://localhost:5199`; to use another port, append `--no-launch-profile -- --urls http://localhost:PORT`. [`samples/Blog`](samples/Blog/README.md) is a larger example made with the command-line tool, with authentication, authorization, caching and events. See [HTTP, routing, validation and generators](docs/http-and-routing.md).
 
 ## Repository map
 

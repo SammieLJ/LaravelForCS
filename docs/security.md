@@ -81,7 +81,7 @@ logging.
   to show.
 - Do not rely on `EnsureCreated` outside development. Use migrations.
 - Do not cache or publish an event payload containing data that belongs to one caller without keeping the caller in the
-  key or the event (rule enforced from APP-06).
+  key or the event ([caching](caching.md) describes `CacheKey.ForUser`).
 
 ## 5. Checklist of the second review (APP-09)
 

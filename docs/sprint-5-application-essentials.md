@@ -177,6 +177,7 @@ whether it stays a prototype. Nothing is called stable without a passed review.
 **Acceptance:** checklist complete in `docs/security.md`; a list of APIs with their status in the ROADMAP.
 
 ### APP-10 — Documentation
+**Status:** implemented (guides with sample walkthroughs, architecture and roadmap brought up to date).
 **Scope:** `docs/`, README, ROADMAP, `docs/getting-started.md`.
 **Requirements:** one short guide each for security defaults, authentication, authorization, caching and events, with a
 runnable example from the sample; CLI reference stays generated.

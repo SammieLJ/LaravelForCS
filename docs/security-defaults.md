@@ -34,3 +34,16 @@ Notes:
 - The rate limit is per process. Several instances each keep their own counters.
 - No `Content-Security-Policy` is added because it depends on what the application serves; set one if you serve HTML.
 - Authentication and authorization are separate: see [authentication](authentication.md).
+
+## Try it with the sample
+
+`samples/Blog` uses these defaults. Start it as described in its [README](../samples/Blog/README.md#run-it), then ask
+for the public route and look at the response headers:
+
+```bash
+curl -i http://localhost:5000/     # X-Content-Type-Options, X-Frame-Options, Referrer-Policy
+```
+
+The sample runs in Development, so there is no https redirect. To see the rate limit, start it with a small limit:
+`SecurityDefaults__RateLimit__PermitLimit=3 dotnet run --project samples/Blog` (PowerShell: set
+`$env:SecurityDefaults__RateLimit__PermitLimit = "3"` first). The fourth request in a minute gets 429.

@@ -153,7 +153,7 @@ The `--tests` directory must already exist, and the namespace defaults to its fo
 
 ## Limits to know about
 
-- The framework is a scaffold and is not production-ready. Public APIs may change. New applications include
+- The framework is in early development and is not production-ready. Public APIs may change. New applications include
   token authentication; [caching](caching.md) is a prototype and [events](events.md) run in process only.
 - Generated resources use integer keys, one input type, and return at most 100 items from the list action.
 - Request validation covers nested objects, collection items and dictionary values (keys like `items[0].name`) up to
