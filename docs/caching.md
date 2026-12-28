@@ -1,8 +1,8 @@
 # Caching (prototype)
 
 `LaraSharp.Cache` is a small layer over `HybridCache` (`Microsoft.Extensions.Caching.Hybrid`). It lives in the
-`LaraSharp.Cache.Prototypes` namespace: it works and is tested, but its shape may change and it is not called stable
-until the Sprint 5 review. See [ADR 0009](decisions/0009-caching.md).
+`LaraSharp.Cache.Prototypes` namespace: it works and is tested, but it is still a prototype and its shape may change
+(see the [API status](../ROADMAP.md#api-status)). See [ADR 0009](decisions/0009-caching.md).
 
 ```csharp
 builder.Services.AddLaraSharpCache(builder.Configuration);
@@ -38,3 +38,9 @@ A signed-in user without a `sub` (or name identifier) claim throws instead of pr
 `CacheKey.Create(parts)` escapes `:` so that different parts never give the same key.
 
 Cached values are not trusted input: cache results you computed, not request data you have not validated.
+
+## In the sample
+
+`samples/Blog` caches its post list for 30 seconds with the tag `posts`
+([controller](../samples/Blog/Controllers/PostController.cs)) and clears it from an [event listener](events.md) when a
+post changes. The list is the same for every caller who is allowed to see it, so the key has no user in it.

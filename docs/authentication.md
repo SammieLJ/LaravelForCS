@@ -8,8 +8,15 @@ refresh them: use an identity provider (or add ASP.NET Core Identity yourself). 
 builder.Services.AddLaraSharpAuthentication(builder.Configuration);
 ```
 
-The application's `UseAuthentication()` and `UseAuthorization()` middleware run automatically in a `WebApplication`.
-Protect a route with `RequireAuthorization()`; authorization conventions for resources come in APP-04.
+```csharp
+app.UseAuthentication();
+app.UseAuthorization();
+```
+
+A `WebApplication` adds this middleware by itself when you leave the two calls out, but then it runs before your own
+middleware. Call them yourself after `UseLaraSharpSecurityDefaults()`, so that the rate limit and the other
+[security defaults](security-defaults.md) apply before a token is checked. Protect a route with
+`RequireAuthorization()`, or a whole resource as described under [Authorization](#authorization).
 
 ## Settings (`Authentication:Jwt`)
 
@@ -44,8 +51,8 @@ Protect a resource with one line, and define the policies once. See [ADR 0008](d
 ```csharp
 builder.Services.AddAuthorization(options =>
 {
-    options.AddResourcePolicies("posts", policy => policy.RequireClaim("scope", "posts"));
-    options.AddPolicy("posts.destroy", policy => policy.RequireClaim("scope", "admin")); // one action, separately
+    options.AddResourcePolicies("posts", policy => policy.RequireClaim("permission", "posts"));
+    options.AddPolicy("posts.destroy", policy => policy.RequireClaim("permission", "admin")); // one action, separately
     options.RequireAuthenticatedUserByDefault();   // optional: every route needs a user unless AllowAnonymous()
 });
 
@@ -67,3 +74,14 @@ app.MapGet("/health", () => "ok").AllowAnonymous();
 `dev-token.sh [--project <dir>] <issuer-and-audience> [permission ...]` (PowerShell: `-Project <dir>`). With a project the
 key comes from its user secrets, otherwise from the `Authentication__Jwt__SigningKey` environment variable. They are
 helpers for trying an application on your machine. The framework packages do not issue tokens.
+
+## Try it with the sample
+
+`samples/Blog` needs a signing key in its user secrets and a token with the right `permission`. The commands are in
+the [sample's README](../samples/Blog/README.md#run-it). What to expect from `GET /posts`:
+
+| Request | Status |
+|---|---|
+| Without a token | 401 |
+| `scripts/dev-token.sh --project samples/Blog Blog` (no permission) | 403 |
+| `scripts/dev-token.sh --project samples/Blog Blog posts` | 200 |

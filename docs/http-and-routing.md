@@ -5,15 +5,24 @@
 ```csharp
 var builder = LaraSharpApplication.CreateBuilder(args);
 builder.Services.AddLaraSharpHttp();
+builder.Services.AddLaraSharpSecurityDefaults(builder.Configuration);
+builder.Services.AddLaraSharpAuthentication(builder.Configuration);
+builder.Services.AddAuthorization(options =>
+    options.AddResourcePolicies("posts", policy => policy.RequireClaim("permission", "posts")));
 builder.Services.AddLaraSharpData<AppDbContext>(
     (options, connectionString) => options.UseSqlite(connectionString));
 builder.Services.AddScoped<PostController>();
 
 var app = builder.Build();
 app.UseLaraSharpHttp();                    // first, so it covers later middleware
-app.MapResource<PostController, PostRequest>("/posts");
+app.UseLaraSharpSecurityDefaults();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapResource<PostController, PostRequest>("/posts").AuthorizeResource("posts");
 app.Run();
 ```
+
+See [security defaults](security-defaults.md) and [authentication](authentication.md) for the settings these need.
 
 ## Resource routes
 
@@ -27,7 +36,8 @@ app.Run();
 
 Route names must be unique. Pass `name:` when two groups contain the same resource path.
 `app.ListRoutes()` returns the mapped routes. `MapResource` returns the group, so ASP.NET Core
-conventions such as `.RequireAuthorization()` apply.
+conventions such as `.RequireAuthorization()` apply, and `.AuthorizeResource("posts")` requires a policy per action
+([authorization](authentication.md#authorization)).
 
 Only arguments that derive from `FormRequest` are authorized and validated by the filter. A handler that takes a plain
 type gets neither, so use a `FormRequest` for every request body. See [security](security.md).
@@ -38,9 +48,19 @@ type gets neither, so use a `FormRequest` for every request body. See [security]
 |---|---|
 | `HttpException` | its status code; its message is sent to the client |
 | Malformed request | 400 |
-| `FormRequest.AuthorizeAsync` returns false | 403 |
+| No valid token on a protected route | 401 |
+| Signed in but not allowed by a policy | 403 |
+| `FormRequest.AuthorizeAsync` returns false | 403, or 401 when nobody is signed in and authentication is set up |
+| Body over the size limit | 413 |
 | Validation failure | 422 |
+| Rate limit exceeded | 429 |
 | Any other exception | 500, without details |
+
+## Validation
+
+Attribute rules and `Rules` also apply to nested objects, collection items and dictionary values; error keys look like
+`items[0].name`. One request is limited by `FormRequestOptions` (depth 8, 1000 items per collection, 10000 objects),
+which you can change with `services.Configure<FormRequestOptions>(...)`.
 
 ## Generating a resource
 

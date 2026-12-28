@@ -1,6 +1,7 @@
 # Architecture
 
-**Status:** initial proposal. Public APIs remain provisional until the framework reaches its first preview.
+**Status:** the packages marked below exist; the rest is a proposal. No API is stable yet, see the
+[API status](ROADMAP.md#api-status).
 
 ## Product direction
 
@@ -12,16 +13,16 @@ Build an independent, idiomatic .NET framework that offers cohesive conventions 
 - ASP.NET Core 10 is the HTTP host and routing/middleware foundation.
 - Microsoft.Extensions provides hosting, DI, configuration, and logging integration.
 - EF Core 10 owns query translation, tracking, transactions, provider integration, and migrations.
-- PostgreSQL and SQLite are intended initial database providers; neither is part of the current foundation slice.
+- SQLite and PostgreSQL are the initial database providers, both tested in CI. Applications choose and reference the provider.
 
 ## Dependency direction
 
 ```text
 Application / generated project
-        ├── LaraSharp.Hosting ──> LaraSharp.Abstractions
-        ├── LaraSharp.Http ─────> ASP.NET Core + Abstractions
-        ├── LaraSharp.Database -> EF Core + Abstractions
-        └── optional feature packages (Auth, Cache, Queue, ...)
+        ├── LaraSharp.Hosting ────────> LaraSharp.Abstractions
+        ├── LaraSharp.Routing ────────> LaraSharp.Validation
+        ├── LaraSharp.Data ───────────> EF Core
+        └── LaraSharp.Http, Authentication, Cache, Events   (independent of each other)
 
 Microsoft.Extensions + ASP.NET Core + EF Core are platform foundations,
 not dependencies of the neutral Abstractions package.
@@ -31,19 +32,19 @@ Keep `LaraSharp.Abstractions` free of ASP.NET Core and EF Core references. Hosti
 
 ## Planned package boundaries
 
-| Package | Responsibility | Initial dependency rule |
-|---|---|---|
-| `LaraSharp.Abstractions` | Cross-module contracts and minimal shared primitives | No ASP.NET Core or EF Core |
-| `LaraSharp.Hosting` | Application bootstrap, framework service registration, host defaults | ASP.NET Core shared framework + Abstractions |
-| `LaraSharp.Http` | HTTP conventions, response helpers, exception handling, middleware | ASP.NET Core + Abstractions |
-| `LaraSharp.Routing` | Framework route conventions/builders layered over endpoint routing | HTTP + ASP.NET Core |
-| `LaraSharp.Database` | EF Core registration, connection/configuration conventions | EF Core + Abstractions |
-| `LaraSharp.Orm` | Optional ergonomic model/query facade over EF Core | Database + EF Core; raw EF APIs remain available |
-| `LaraSharp.Migrations` | Migration/seeding orchestration and developer workflows | Database + EF Core |
-| `LaraSharp.Validation` | Validation conventions and request integration | Abstractions; optional adapters |
-| `LaraSharp.Authentication` / `Authorization` | Authentication defaults and policy conventions | ASP.NET Core security packages |
-| `LaraSharp.Cache`, `Queue`, `Events`, `Mail`, `Storage`, `Scheduler` | Optional infrastructure integrations | Each provider/feature isolated |
-| `LaraSharp.Cli` | Project creation and developer commands | Command layer; no runtime dependency on optional providers |
+| Package | Responsibility | Dependency rule | Exists |
+|---|---|---|---|
+| `LaraSharp.Abstractions` | Cross-module contracts and minimal shared primitives | No ASP.NET Core or EF Core | yes |
+| `LaraSharp.Hosting` | Application bootstrap, framework service registration, host defaults | ASP.NET Core shared framework + Abstractions | yes |
+| `LaraSharp.Http` | Error responses and security defaults | ASP.NET Core | yes |
+| `LaraSharp.Routing` | Resource routes, resource authorization, route inspection | ASP.NET Core + Validation | yes |
+| `LaraSharp.Validation` | Form requests and request validation | ASP.NET Core | yes |
+| `LaraSharp.Authentication` | JWT bearer validation and authorization defaults | ASP.NET Core security packages | yes |
+| `LaraSharp.Data` | EF Core registration and conventions, model facade prototype; raw EF APIs remain available | EF Core | yes |
+| `LaraSharp.Cache` | Caching prototype over HybridCache | ASP.NET Core + HybridCache | yes |
+| `LaraSharp.Events` | In-process events | ASP.NET Core shared framework | yes |
+| `LaraSharp.Cli` | Project creation and developer commands, including migration wrappers | No runtime dependency on optional providers | yes |
+| `LaraSharp.Queue`, `Mail`, `Storage`, `Scheduler` | Optional infrastructure integrations | Each provider/feature isolated | no |
 
 Each package is created only when it contains a useful implementation and tests. Avoid a single mandatory meta-package; a later convenience package may compose defaults without hiding package-level control.
 
@@ -53,7 +54,7 @@ The framework will not implement a database engine. A future Eloquent-inspired f
 
 ## Current vertical slice
 
-`LaraSharp.Hosting` exposes `CreateBuilder` and `Create`, based on the standard `WebApplication`. HTTP error handling, resource routing, form requests and a resource generator are provisional additions; see `docs/decisions/0003-http-routing-validation-cli.md`. Data conventions are described in `docs/decisions/0004-data-foundation.md`.
+`LaraSharp.Hosting` exposes `CreateBuilder` and `Create`, based on the standard `WebApplication`. HTTP error handling, resource routing and form requests are provisional additions; see `docs/decisions/0003-http-routing-validation-cli.md`. Authentication, authorization, caching and events are described in ADRs 0007 to 0010. Data conventions are described in `docs/decisions/0004-data-foundation.md`.
 
 ## Quality attributes
 
@@ -70,6 +71,6 @@ The framework will not implement a database engine. A future Eloquent-inspired f
 2. License after contributor policy and dependency audit.
 3. Whether a distinct `Http` package is justified or hosting should own the initial HTTP helpers.
 4. ORM public API after prototypes and user feedback.
-5. CLI name and command implementation after name review.
+5. The command name `larasharp` after the trademark review.
 
 See `docs/decisions/` for the recorded baseline decisions.
