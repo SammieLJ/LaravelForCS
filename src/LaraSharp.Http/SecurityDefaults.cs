@@ -93,8 +93,8 @@ public static class SecurityDefaults
     }
 
     /// <summary>
-    /// Applies the defaults: response headers, HTTPS redirection and HSTS (not in Development), the request body size
-    /// limit, the rate limiter and CORS (only when origins are configured). Call it after
+    /// Applies the defaults: response headers, HTTPS redirection and HSTS (not in Development), CORS (only when origins
+    /// are configured), the rate limiter and the request body size limit. Call it after
     /// <c>UseLaraSharpHttp()</c> and before authentication.
     /// </summary>
     public static IApplicationBuilder UseLaraSharpSecurityDefaults(this IApplicationBuilder app)
@@ -108,10 +108,17 @@ public static class SecurityDefaults
         {
             app.Use(async (context, next) =>
             {
-                var headers = context.Response.Headers;
-                headers.TryAdd("X-Content-Type-Options", "nosniff");
-                headers.TryAdd("X-Frame-Options", "DENY");
-                headers.TryAdd("Referrer-Policy", "no-referrer");
+                // Added when the response starts, because the exception handler clears headers set before it ran.
+                context.Response.OnStarting(
+                    static state =>
+                    {
+                        var headers = ((HttpContext)state).Response.Headers;
+                        headers.TryAdd("X-Content-Type-Options", "nosniff");
+                        headers.TryAdd("X-Frame-Options", "DENY");
+                        headers.TryAdd("Referrer-Policy", "no-referrer");
+                        return Task.CompletedTask;
+                    },
+                    context);
                 await next(context);
             });
         }
@@ -120,6 +127,18 @@ public static class SecurityDefaults
         {
             app.UseHsts();
             app.UseHttpsRedirection();
+        }
+
+        // Before the limits, so that a browser on an allowed origin can read their 413 and 429 responses.
+        if (settings.Cors.AllowedOrigins.Length > 0)
+        {
+            app.UseCors(CorsPolicyName);
+        }
+
+        // Before the size check, so that rejected requests count too.
+        if (settings.RateLimit.Enabled)
+        {
+            app.UseRateLimiter();
         }
 
         if (settings.Body.Enabled)
@@ -142,16 +161,6 @@ public static class SecurityDefaults
 
                 await next(context);
             });
-        }
-
-        if (settings.RateLimit.Enabled)
-        {
-            app.UseRateLimiter();
-        }
-
-        if (settings.Cors.AllowedOrigins.Length > 0)
-        {
-            app.UseCors(CorsPolicyName);
         }
 
         return app;

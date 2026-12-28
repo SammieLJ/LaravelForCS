@@ -34,7 +34,8 @@ or use the environment variable `Authentication__Jwt__SigningKey`.
 
 Signature (HMAC algorithms only for a shared key; unsigned tokens are rejected), expiry (one minute of clock skew),
 audience and issuer. Claims are not renamed, and the `name` claim becomes `User.Identity.Name`. Rejected tokens get a
-plain 401.
+401. In Development the `WWW-Authenticate` header says why (for example an expired token); in other environments it
+does not, and the reason is only logged.
 
 ## Authorization
 

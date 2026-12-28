@@ -1,22 +1,24 @@
 # Security
 
-Status: first review (APP-01 of Sprint 5), written from reading the code and running the tests. It is not an audit. The
-framework is an early scaffold and is not production-ready. A second review (APP-09) repeats the checklist at the end of
-Sprint 5, after authentication, authorization and the security defaults exist. To report a vulnerability, see
+Status: second review (APP-09 of Sprint 5), done by reading the code and writing tests that try to break the claims in
+the checklist below. The same author wrote the code and reviewed it, so it is **not an independent review and not an
+audit**. The framework is an early scaffold and is not production-ready. To report a vulnerability, see
 [SECURITY.md](../SECURITY.md).
 
 ## 1. What the framework does today
 
-- **Validation:** `FormRequest` rules run as an endpoint filter. `AuthorizeAsync` runs before validation, so an unauthorized
-  caller gets 403 and learns nothing about the rules. A body that fails validation gets 422 with problem details.
-- **Errors:** an unhandled exception returns 500 with a fixed title and no details; the exception is logged. A malformed
-  body returns 400 with a fixed title, without the parser's message.
-- **Routes:** resource routes use the `{id:int}` constraint, so other values never reach a controller.
-- **Generated controllers:** copy the declared fields only (the client cannot choose the key) and return at most 100 items.
-- **Dependencies:** known vulnerabilities in direct and transitive packages fail the build (NuGet audit, warnings are errors).
+- **Authentication and authorization:** JWT bearer validation with start-up checks of the settings; per-action policies
+  for resources; applications made with `larasharp new` refuse anonymous requests by default.
+- **Edge defaults:** security headers, HTTPS redirection and HSTS outside Development, rate limit, body size limit,
+  CORS only for listed origins.
+- **Validation:** `FormRequest` rules, also for nested objects and collections, run as an endpoint filter after
+  `AuthorizeAsync`. A body that fails validation gets 422 with problem details.
+- **Errors:** an unhandled exception returns 500 with a fixed title and no details; the exception is logged.
+- **Routes and generated controllers:** `{id:int}` routes; declared fields only; at most 100 items.
+- **Dependencies:** known vulnerabilities in direct and transitive packages fail the build (NuGet audit).
 
-What it does **not** do yet: authentication, authorization, HTTPS redirection or HSTS, security headers, rate limiting,
-request size policy, CORS. Every generated route is anonymous. These are Sprint 5 (APP-03 to APP-05).
+What it does **not** do: user accounts, passwords or token issuing; content security policy; audit logging; a rate
+limit shared between instances; queued or retried events.
 
 ## 2. Threat model
 
@@ -26,15 +28,15 @@ request size policy, CORS. Every generated route is anonymous. These are Sprint 
 
 | Actor | Entry point | Can do today | Controlled by |
 |---|---|---|---|
-| Anyone on the network | HTTP routes of the application | Call every route anonymously; send any body and path | APP-03, APP-04, APP-05 |
-| Authenticated user (later) | Same routes | Act within the policies granted | APP-04 |
+| Anyone on the network | HTTP routes of the application | Call routes marked anonymous; send any body, path and token | Authentication, fallback policy, security defaults |
+| Authenticated user | Same routes | Act within the policies granted | Resource policies |
 | Developer | `larasharp` tool, `dotnet run` | Generate code, run the application, run migrations | Their own machine; see findings 1 and 2 |
 | Operator | Configuration, environment variables | Set any setting, including secrets and the connection string | Deployment practice |
 | Dependency author | NuGet packages | Ship code that runs in the application | NuGet audit (finding 8) |
 
 **Trust boundaries:** the request is untrusted (path, query, headers, body). Configuration is trusted: whoever can set it
 already controls the application. A cached value or an event payload is not input from a client but is not trusted
-either (relevant from APP-06 and APP-07).
+either.
 
 **Out of scope for now:** a denial-of-service defence beyond the defaults, multi-tenancy, data at rest encryption, audit
 logging.
@@ -54,6 +56,21 @@ logging.
 | 9 | Validation covers declared top-level properties only; nested objects and collections are not validated. | Confirmed (ADR 0003 limitation) | **Fixed in APP-02**: nested objects, collections and dictionaries are validated with depth, collection size and object count limits (`FormRequestOptions`); cycles are visited once; limit messages never echo values. | `RequestValidatorTests`, `HttpBehaviorTests` |
 | 10 | A handler that takes a plain type instead of a `FormRequest` gets no validation or authorization from the filter. | By design | **Documented** in `docs/http-and-routing.md`: only `FormRequest` arguments are checked. | — |
 
+### Second review (APP-09)
+
+| # | Finding | Verdict | Decision | Evidence |
+|---|---|---|---|---|
+| 11 | The security headers were missing from 500 responses, because the exception handler clears headers. | Confirmed by a failing test | **Fixed:** headers are added when the response starts. | `SecurityReviewTests.Security_headers_survive_an_unhandled_exception` |
+| 12 | 429 and 413 responses had no CORS headers, so a browser on an allowed origin could not read them. | Confirmed | **Fixed:** CORS runs before the limits. Preflight requests are answered by CORS and are not rate limited. | `SecurityReviewTests.Rejected_requests_from_an_allowed_origin_keep_cors_headers` |
+| 13 | Requests rejected for size did not count against the rate limit. | Confirmed | **Fixed:** the limiter runs first. | `SecurityReviewTests.Oversized_requests_count_against_the_rate_limit` |
+| 14 | The bearer challenge told the caller why a token was refused (and could repeat its audience or issuer). | Confirmed | **Fixed:** details are sent only in Development; they are still logged. | `JwtAuthenticationTests.The_challenge_explains_the_failure_only_in_development` |
+| 15 | The Blog sample raised its event with the request's cancellation token, so a client leaving after the save could keep the cached list stale. | Confirmed by reading; pinned by a test added with the fix | **Fixed** in the sample. Application code should not pass the request token to work that follows a commit. | `CancellationTests` |
+| 16 | A chunked body over the limit has no `Content-Length`. | Not present | The server refuses it with 413 in both environments. | `SecurityReviewTests.A_chunked_body_over_the_limit_is_refused` |
+| 17 | A failing event listener turns an already saved change into a 500, and a client may retry. | By design (ADR 0010) | **Accepted and documented.** Listeners that must not fail the request should handle their own errors. | `docs/events.md` |
+| 18 | The rate limit counts per process and per connection address; behind a proxy all clients share one address unless forwarded headers are configured. | Limitation | **Accepted and documented.** | `docs/security-defaults.md` |
+| 19 | The development token scripts put the key in local process arguments (`openssl`) and print tokens. | Low risk, development only | **Accepted.** They are not part of any package. | `scripts/` |
+| 20 | Generated tests replace authentication with a test scheme, so they do not check tokens or policies. | Limitation | **Accepted:** applications should add authorization tests as `tests/Blog.Tests/ApplicationTests.cs` does. | `Test.template` |
+
 ## 4. Rules for application code
 
 - Treat everything in a request as untrusted. Declare the fields you accept in a `FormRequest`; copy them one by one.
@@ -66,18 +83,23 @@ logging.
 - Do not cache or publish an event payload containing data that belongs to one caller without keeping the caller in the
   key or the event (rule enforced from APP-06).
 
-## 5. Checklist for the second review (APP-09)
+## 5. Checklist of the second review (APP-09)
 
-- [ ] Every route is protected or explicitly anonymous; a test per resource route covers anonymous, authenticated without
-      the policy, and with the policy.
-- [ ] 401 and 403 are problem details and reveal nothing about why.
-- [ ] Token validation rejects expired, wrong audience, wrong issuer and wrong signature; start-up fails on a missing or
-      weak key; no key in logs or responses.
-- [ ] Security defaults are on by default and each has a test: HTTPS redirection and HSTS outside development, headers, rate
-      limit (429), body size (413), CORS only when configured.
+- [x] Every route is protected or explicitly anonymous; a test per resource route covers anonymous, authenticated without
+      the policy, and with the policy. (`ApplicationTests`, `AuthorizationTests`; `samples/LaraSharp.Web` is open on purpose.)
+- [x] 401 and 403 are problem details and reveal nothing about why, outside Development. (finding 14)
+- [x] Token validation rejects expired, wrong audience, wrong issuer and wrong signature; start-up fails on a missing or
+      weak key; no key in logs or responses. (`JwtAuthenticationTests`; CI logs contain throwaway test keys only.)
+- [x] Security defaults are on in generated applications and each has a test. (`SecurityDefaultsTests`,
+      `SecurityReviewTests`)
 - [x] Nested validation has depth and size limits and does not loop on cycles.
-- [ ] Cache keys include the caller or a vary key for caller-specific data; cached data is not trusted.
-- [ ] Event listeners run with the caller's scope; a failing listener does not hide the others or leak details.
-- [ ] No secret in the repository, in CI logs, in problem details or in generated files.
-- [ ] NuGet audit is clean; new dependencies are justified.
-- [ ] Every new public API is documented and marked as a prototype or approved as stable.
+- [x] Cache keys include the caller for caller-specific data (`CacheKey.ForUser`). This is a rule the API supports and
+      cannot enforce.
+- [x] Event listeners run with the caller's scope; a failing listener does not hide the others, and its details are not
+      sent to the client.
+- [x] No secret in the repository, in problem details or in generated files.
+- [x] NuGet audit is clean in CI; new dependencies are justified in ADR 0007 and 0009.
+- [x] Every public API of the packages is documented (required by the build) and has a status in the
+      [roadmap](../ROADMAP.md#api-status).
+
+Still recommended before calling anything production-ready: a review by someone who did not write the code.

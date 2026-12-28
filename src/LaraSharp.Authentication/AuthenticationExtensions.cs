@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -42,7 +43,7 @@ public static class AuthenticationExtensions
         return services;
     }
 
-    private sealed class ConfigureJwtBearer(IOptions<JwtAuthenticationOptions> settings)
+    private sealed class ConfigureJwtBearer(IOptions<JwtAuthenticationOptions> settings, IHostEnvironment environment)
         : IConfigureNamedOptions<JwtBearerOptions>
     {
         public void Configure(JwtBearerOptions options) => Configure(JwtBearerDefaults.AuthenticationScheme, options);
@@ -59,6 +60,8 @@ public static class AuthenticationExtensions
 
             options.MapInboundClaims = false;
             options.SaveToken = false;
+            // The reason a token was refused is logged; it is sent to the caller only in Development.
+            options.IncludeErrorDetails = environment.IsDevelopment();
             options.RequireHttpsMetadata = jwt.RequireHttpsMetadata;
             options.Audience = jwt.Audience;
 

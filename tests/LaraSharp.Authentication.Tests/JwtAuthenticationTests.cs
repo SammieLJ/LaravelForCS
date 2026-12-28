@@ -21,9 +21,11 @@ public sealed class JwtAuthenticationTests
         ["Authentication:Jwt:Audience"] = TestTokens.Audience,
     };
 
-    private static async Task<WebApplication> StartAsync(Dictionary<string, string?> settings)
+    private static async Task<WebApplication> StartAsync(
+        Dictionary<string, string?> settings,
+        string environment = "Production")
     {
-        var builder = WebApplication.CreateBuilder();
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = environment });
         builder.WebHost.UseTestServer();
         builder.Configuration.AddInMemoryCollection(settings);
         builder.Services.AddLaraSharpAuthentication(builder.Configuration);
@@ -175,6 +177,33 @@ public sealed class JwtAuthenticationTests
         };
 
         Assert.True(validator.Validate(null, options).Succeeded);
+    }
+
+    // The reason a token was refused helps a developer, and an attacker. It is only sent in Development.
+    [Theory]
+    [InlineData("Production", false)]
+    [InlineData("Development", true)]
+    public async Task The_challenge_explains_the_failure_only_in_development(string environment, bool explains)
+    {
+        await using var app = await StartAsync(ValidSettings(), environment);
+        using var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            TestTokens.Create(audience: "someone-else"));
+
+        using var response = await client.GetAsync("/me");
+        var challenge = response.Headers.WwwAuthenticate.ToString();
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.StartsWith("Bearer", challenge, StringComparison.Ordinal);
+        Assert.Equal(explains, challenge.Contains("error_description", StringComparison.Ordinal));
+        Assert.DoesNotContain("someone-else", body, StringComparison.Ordinal);
+        Assert.DoesNotContain(TestTokens.Key, challenge + body, StringComparison.Ordinal);
+        if (!explains)
+        {
+            Assert.DoesNotContain("someone-else", challenge, StringComparison.Ordinal);
+        }
     }
 
     [Fact]
