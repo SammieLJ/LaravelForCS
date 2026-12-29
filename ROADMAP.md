@@ -63,7 +63,7 @@ Left for later:
 
 ## Sprint 6 — Background work
 
-Status: approved, not started. Database-backed job queue, queued event listeners, a scheduler and the
+Status: in progress (JOB-01 done). Database-backed job queue, queued event listeners, a scheduler and the
 `queue:failed` and `queue:retry` commands. Plan:
 `docs/sprint-6-background-work.md`.
 
@@ -84,6 +84,7 @@ being tried out.
 | `LaraSharp.Data` | `ConventionDbContext`, conventions | Provisional |
 | `LaraSharp.Data.Prototypes` | `ModelSet`, pagination | Prototype |
 | `LaraSharp.Cache.Prototypes` | `IAppCache`, `CacheKey` | Prototype |
+| `LaraSharp.Queue.Prototypes` | jobs, handlers, registration | Prototype |
 | `larasharp` tool | commands and templates | Provisional |
 
 ## Later
