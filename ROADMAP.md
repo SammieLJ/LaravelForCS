@@ -63,7 +63,8 @@ Left for later:
 
 ## Sprint 6 — Background work
 
-Status: proposed, waiting for approval. Database-backed job queue, queued event listeners and a scheduler. Plan:
+Status: approved, not started. Database-backed job queue, queued event listeners, a scheduler and the
+`queue:failed` and `queue:retry` commands. Plan:
 `docs/sprint-6-background-work.md`.
 
 ## API status

@@ -1,6 +1,6 @@
 # ADR 0014: Scheduler
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
 - **Needed by:** JOB-05 (D5)
 

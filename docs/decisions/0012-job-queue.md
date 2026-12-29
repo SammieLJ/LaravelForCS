@@ -1,6 +1,6 @@
 # ADR 0012: Job queue
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
 - **Needed by:** JOB-01 to JOB-03 (D1, D2, D3, D6)
 

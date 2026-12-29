@@ -1,8 +1,8 @@
 # ADR 0013: Queue worker and queued listeners
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-29
-- **Needed by:** JOB-03, JOB-04 (D4)
+- **Needed by:** JOB-03, JOB-04 (D4), JOB-06
 
 ## Decision
 
@@ -14,10 +14,15 @@
 - `AddQueuedListener<TEvent, TListener>(name)` is provided by `LaraSharp.Queue`: dispatching the event saves a job for
   that listener at once. `LaraSharp.Events` does not depend on the queue, and ADR 0010 stays as it is for in-process
   listeners.
+- `larasharp queue:failed` and `queue:retry` work like `route:list` (ADR 0005): they run the application, which does
+  the one operation and stops without starting the worker or serving requests. The request is read only from an
+  environment variable that the tool sets.
+- There is no `queue:work` command for now.
 
 ## Consequences
 
 - A queued listener is not part of the transaction of the data change that came before the event. When it must be, the
   application calls `queue.Add` before `SaveChanges`.
 - The event must be serializable.
+- The two commands use the database the application is configured for, and run its start-up code.
 - A separate worker still runs a web application; a slimmer worker host can come later.

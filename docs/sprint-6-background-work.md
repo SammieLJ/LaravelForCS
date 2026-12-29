@@ -1,7 +1,7 @@
 # Sprint 6 — Background work
 
-Status: proposal for review. Nothing here is built, and ADRs 0012 to 0014 are only *Proposed* (AGENTS.md: the project
-owner approves architecture changes). The ROADMAP lists queues/jobs, mail, storage and scheduler under "Later". This
+Status: approved by the project owner on 2026-12-29 (D1 to D6, with `queue:failed` and `queue:retry` added). Nothing
+here is built yet. The ROADMAP lists queues/jobs, mail, storage and scheduler under "Later". This
 sprint takes queues and the scheduler; mail and storage come after, because sending mail properly needs a queue.
 
 ## 1. Starting point
@@ -35,14 +35,16 @@ builder.Services.AddSchedule(schedule => schedule.Job(new PruneDrafts()).Cron("0
 
 The names are a sketch and may change while building.
 
-## 3. Decisions needed from the project owner
+## 3. Decisions of the project owner
 
-| # | Question | Recommendation |
+All accepted as recommended, with one addition to D4.
+
+| # | Question | Decision |
 |---|---|---|
 | D1 | Where are jobs kept: our own tables through EF Core, an adapter over Hangfire, or a message broker? | Our own small database queue. No new server and no licence question. Hangfire core is LGPLv3 or commercial, and MassTransit moved to a commercial licence with v9. |
 | D2 | Must a job be saved in the same transaction as the application's data? | Yes, with `queue.Add` on the application's `DbContext`. `DispatchAsync` saves at once, for work that has no data change. |
 | D3 | What does the queue promise? | At least once, so handlers must be safe to repeat. 3 attempts by default with growing delays, then the job is kept as failed. |
-| D4 | Where does the worker run? | Inside the application as a hosted service, switchable by setting. A separate worker is the same application with the worker on. No `queue:work` command in this sprint. |
+| D4 | Where does the worker run? | Inside the application as a hosted service, switchable by setting. A separate worker is the same application with the worker on. No `queue:work` command in this sprint; `queue:failed` and `queue:retry` are included. |
 | D5 | Include a scheduler, and may we depend on `Cronos` (MIT, from the Hangfire authors) for cron expressions? | Yes to both. Writing a cron parser with correct daylight saving handling is not worth it. |
 | D6 | New packages and stability | `LaraSharp.Queue` and `LaraSharp.Scheduler`, both prototypes until the sprint's review. |
 
@@ -56,9 +58,10 @@ The names are a sketch and may change while building.
 | JOB-03 | Worker: retries, timeout, failed jobs, shutdown | JOB-02, D4 | A |
 | JOB-04 | Queued event listeners | JOB-03 | B |
 | JOB-05 | Scheduler | JOB-03, D5 | B |
-| JOB-06 | `samples/Blog`, `make:job`, templates | JOB-04, JOB-05 | C |
-| JOB-07 | Security tests and review | JOB-06 | C |
-| JOB-08 | Documentation and ROADMAP | all | C |
+| JOB-06 | Commands `queue:failed` and `queue:retry` | JOB-03 | B |
+| JOB-07 | `samples/Blog`, `make:job`, templates | JOB-04, JOB-05, JOB-06 | C |
+| JOB-08 | Security tests and review | JOB-07 | C |
+| JOB-09 | Documentation and ROADMAP | all | C |
 
 One pull request per task, as in Sprint 5.
 
@@ -72,10 +75,13 @@ One pull request per task, as in Sprint 5.
   job, and a job left behind by a crashed process. Time is controlled with `TimeProvider`, without sleeping in tests.
 - **JOB-04:** a queued listener runs after the request, from the database; in-process listeners behave as before.
 - **JOB-05:** a due task is queued once, also with two application instances. Time zone and daylight saving are tested.
-- **JOB-06:** Blog queues real work from an event, and `BlogSampleTests` stays green.
-- **JOB-07:** `docs/security.md` covers payload handling, what is stored about failures and who can write to the job
+- **JOB-06:** `queue:failed` lists id, job name, attempts, time and error; `queue:retry <id>` and `queue:retry all` make
+  failed jobs available again with a fresh attempt count. An unknown id is an error. Neither command starts the worker
+  or serves requests. Tested end to end on Linux and Windows.
+- **JOB-07:** Blog queues real work from an event, and `BlogSampleTests` stays green.
+- **JOB-08:** `docs/security.md` covers payload handling, what is stored about failures and who can write to the job
   tables.
-- **JOB-08:** a guide for queues and scheduling; links resolve.
+- **JOB-09:** a guide for queues and scheduling; links resolve.
 
 ## 5. Risks
 
@@ -90,7 +96,7 @@ One pull request per task, as in Sprint 5.
 
 ## 6. Not in this sprint
 
-Mail, storage, the items under "Risks: scope", `queue:failed` and `queue:retry` commands, and the independent security
+Mail, storage, the items under "Risks: scope", a `queue:work` command, and the independent security
 review that is still open from Sprint 5.
 
 ## 7. Exit criteria
