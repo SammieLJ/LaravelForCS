@@ -61,6 +61,12 @@ Left for later:
 
 - A security review by someone who did not write the code, before any API is declared stable or used in production.
 
+## Sprint 6 — Background work
+
+Status: approved, not started. Database-backed job queue, queued event listeners, a scheduler and the
+`queue:failed` and `queue:retry` commands. Plan:
+`docs/sprint-6-background-work.md`.
+
 ## API status
 
 No package is published and **no API is declared stable** (decision D5; the security review was not independent).
