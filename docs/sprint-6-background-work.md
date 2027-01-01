@@ -69,7 +69,7 @@ One pull request per task, as in Sprint 5.
 
 - **JOB-01** (implemented; registration is `services.AddJob<TJob, THandler>("name")`): a payload is turned back into a job only through a registered name. Unknown names and bad payloads fail
   the job without creating any other type. Payload size is limited.
-- **JOB-02:** two workers on the same database never hold the same job at the same time (tested on both providers).
+- **JOB-02** (implemented; `AddLaraSharpQueue<TContext>` and `modelBuilder.AddLaraSharpQueue()`): two workers on the same database never hold the same job at the same time (tested on both providers).
   Rolling back the application's changes also removes the job.
 - **JOB-03:** tests cover retry and delay, the last failure, a handler that runs too long, a worker that stops during a
   job, and a job left behind by a crashed process. Time is controlled with `TimeProvider`, without sleeping in tests.
