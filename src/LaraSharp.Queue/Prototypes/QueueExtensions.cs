@@ -20,6 +20,13 @@ public static partial class QueueExtensions
 
         services.AddOptions<QueueOptions>()
             .Validate(options => options.MaxPayloadBytes > 0, "Queue: MaxPayloadBytes must be greater than zero.")
+            .Validate(options => options.MaxAttempts >= 1, "Queue: MaxAttempts must be at least 1.")
+            .Validate(options => options.RetryDelaySeconds is >= 0 and <= 3600, "Queue: RetryDelaySeconds is 0 to 3600.")
+            .Validate(options => options.TimeoutSeconds is >= 1 and <= 86400, "Queue: TimeoutSeconds is 1 to 86400.")
+            .Validate(
+                options => options.LeaseSeconds > options.TimeoutSeconds && options.LeaseSeconds <= 172800,
+                "Queue: LeaseSeconds must be longer than TimeoutSeconds, and at most 172800.")
+            .Validate(options => options.PollSeconds is >= 1 and <= 3600, "Queue: PollSeconds is 1 to 3600.")
             .ValidateOnStart();
         services.TryAddSingleton<JobSerializer>();
         services.TryAddSingleton<JobRunner>();
@@ -28,7 +35,8 @@ public static partial class QueueExtensions
 
     /// <summary>
     /// Adds <see cref="IJobQueue"/> with jobs kept in the database of <typeparamref name="TContext"/>, and reads the
-    /// <c>Queue</c> section. The context's model must include <c>modelBuilder.AddLaraSharpQueue()</c>.
+    /// <c>Queue</c> section. Unless <c>Queue:Worker:Enabled</c> is false, the application also runs the jobs.
+    /// The context's model must include <c>modelBuilder.AddLaraSharpQueue()</c>.
     /// </summary>
     /// <exception cref="InvalidOperationException">The queue already uses another context.</exception>
     public static IServiceCollection AddLaraSharpQueue<TContext>(
@@ -52,6 +60,9 @@ public static partial class QueueExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<IJobStore, JobStore<TContext>>();
         services.AddScoped<IJobQueue, JobQueue<TContext>>();
+        services.AddLogging();
+        services.TryAddSingleton<JobProcessor>();
+        services.AddHostedService<QueueWorker>();
         return services;
     }
 

@@ -71,7 +71,7 @@ One pull request per task, as in Sprint 5.
   the job without creating any other type. Payload size is limited.
 - **JOB-02** (implemented; `AddLaraSharpQueue<TContext>` and `modelBuilder.AddLaraSharpQueue()`): two workers on the same database never hold the same job at the same time (tested on both providers).
   Rolling back the application's changes also removes the job.
-- **JOB-03:** tests cover retry and delay, the last failure, a handler that runs too long, a worker that stops during a
+- **JOB-03** (implemented; one job at a time per application, settings in the `Queue` section): tests cover retry and delay, the last failure, a handler that runs too long, a worker that stops during a
   job, and a job left behind by a crashed process. Time is controlled with `TimeProvider`, without sleeping in tests.
 - **JOB-04:** a queued listener runs after the request, from the database; in-process listeners behave as before.
 - **JOB-05:** a due task is queued once, also with two application instances. Time zone and daylight saving are tested.
