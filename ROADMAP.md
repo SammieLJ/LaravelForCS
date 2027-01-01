@@ -63,7 +63,7 @@ Left for later:
 
 ## Sprint 6 — Background work
 
-Status: in progress (JOB-01 to JOB-03 done). Database-backed job queue, queued event listeners, a scheduler and the
+Status: in progress (JOB-01 to JOB-04 done). Database-backed job queue, queued event listeners, a scheduler and the
 `queue:failed` and `queue:retry` commands. Plan:
 `docs/sprint-6-background-work.md`.
 

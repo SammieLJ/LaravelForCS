@@ -9,6 +9,9 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\LaraSharp.Events\LaraSharp.Events.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="LaraSharp.Queue.Tests" />
   </ItemGroup>
 </Project>

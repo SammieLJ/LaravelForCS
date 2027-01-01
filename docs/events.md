@@ -23,7 +23,23 @@ await dispatcher.DispatchAsync(new PostPublished(post.Id), cancellationToken);
 - When the token is cancelled, the remaining listeners do not run and `OperationCanceledException` is thrown.
 - Listeners are chosen by the type you dispatch (`TEvent`), not by the run-time type of the object.
 - There is **no queue, persistence or retry**. The caller waits for the listeners, and work is lost if the process
-  stops. Work that must happen needs a queue, which this package does not provide.
+  stops. Work that must happen needs a queued listener, below.
+
+## Queued listeners (prototype)
+
+`LaraSharp.Queue` can run a listener later, from the database, with retries:
+
+```csharp
+builder.Services.AddLaraSharpQueue<AppDbContext>(builder.Configuration);   // and AddLaraSharpQueue() on the model
+builder.Services.AddQueuedListener<PostPublished, SendNotification>("send-notification");
+```
+
+- Dispatching saves one job for each queued listener and does not run it. Each is retried on its own.
+- The job is saved at once, not in the transaction of your data change. When it must be, use `IJobQueue.Add` with a job
+  of your own before `SaveChanges`.
+- The event is saved as JSON, as the type you dispatch, so give it a constructor or settable properties, and put no
+  secrets in it.
+- A listener may run more than once, so doing its work again must be safe.
 
 ## In the sample
 

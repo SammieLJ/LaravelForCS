@@ -23,7 +23,7 @@ Application / generated project
         ├── LaraSharp.Routing ────────> LaraSharp.Validation
         ├── LaraSharp.Data ───────────> EF Core
         ├── LaraSharp.Http, Authentication, Cache, Events      (independent of each other)
-        └── LaraSharp.Queue ──────────> EF Core
+        └── LaraSharp.Queue ──────────> LaraSharp.Events, EF Core
 
 Microsoft.Extensions + ASP.NET Core + EF Core are platform foundations,
 not dependencies of the neutral Abstractions package.
