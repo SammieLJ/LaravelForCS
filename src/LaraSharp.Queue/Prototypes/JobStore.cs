@@ -14,6 +14,15 @@ internal interface IJobStore
 
     /// <summary>Removes a finished job. False when the claim no longer holds it.</summary>
     Task<bool> CompleteAsync(ClaimedJob job, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Gives a job back, to run after <paramref name="delay"/>. With <paramref name="giveAttemptBack"/> the claim does
+    /// not count as an attempt. False when the claim no longer holds the job.
+    /// </summary>
+    Task<bool> ReleaseAsync(ClaimedJob job, TimeSpan delay, bool giveAttemptBack, CancellationToken cancellationToken);
+
+    /// <summary>Keeps a job as failed. False when the claim no longer holds it.</summary>
+    Task<bool> FailAsync(ClaimedJob job, string errorType, string errorMessage, CancellationToken cancellationToken);
 }
 
 internal sealed class JobStore<TContext>(IServiceScopeFactory scopes, TimeProvider time) : IJobStore
@@ -70,12 +79,68 @@ internal sealed class JobStore<TContext>(IServiceScopeFactory scopes, TimeProvid
     {
         ArgumentNullException.ThrowIfNull(job);
         await using var scope = scopes.CreateAsyncScope();
-        var jobs = JobQueue<TContext>.Jobs(scope.ServiceProvider.GetRequiredService<TContext>());
+        return await Held(scope, job).ExecuteDeleteAsync(cancellationToken) == 1;
+    }
+
+    public async Task<bool> ReleaseAsync(
+        ClaimedJob job,
+        TimeSpan delay,
+        bool giveAttemptBack,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        await using var scope = scopes.CreateAsyncScope();
+        var availableAt = time.GetUtcNow().Add(delay).ToUnixTimeMilliseconds();
+        var back = giveAttemptBack ? 1 : 0;
+        return await Held(scope, job).ExecuteUpdateAsync(
+            set => set
+                .SetProperty(row => row.LeaseId, (Guid?)null)
+                .SetProperty(row => row.LeasedUntil, (long?)null)
+                .SetProperty(row => row.AvailableAt, availableAt)
+                .SetProperty(row => row.Attempts, row => row.Attempts - back),
+            cancellationToken) == 1;
+    }
+
+    public async Task<bool> FailAsync(
+        ClaimedJob job,
+        string errorType,
+        string errorMessage,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(job);
+        await using var scope = scopes.CreateAsyncScope();
+        long? failedAt = time.GetUtcNow().ToUnixTimeMilliseconds();
+        var type = Fit(errorType, 200);
+        var message = Fit(errorMessage, 2000);
+        return await Held(scope, job).ExecuteUpdateAsync(
+            set => set
+                .SetProperty(row => row.LeaseId, (Guid?)null)
+                .SetProperty(row => row.LeasedUntil, (long?)null)
+                .SetProperty(row => row.FailedAt, failedAt)
+                .SetProperty(row => row.ErrorType, type)
+                .SetProperty(row => row.ErrorMessage, message),
+            cancellationToken) == 1;
+    }
+
+    /// <summary>The job's row, only while this claim still holds it.</summary>
+    private static IQueryable<QueuedJob> Held(AsyncServiceScope scope, ClaimedJob job)
+    {
         var id = job.Id;
         var leaseId = (Guid?)job.LeaseId;
-        return await jobs
-            .Where(row => row.Id == id && row.LeaseId == leaseId)
-            .ExecuteDeleteAsync(cancellationToken) == 1;
+        return JobQueue<TContext>.Jobs(scope.ServiceProvider.GetRequiredService<TContext>())
+            .Where(row => row.Id == id && row.LeaseId == leaseId);
+    }
+
+    // PostgreSQL stores no NUL characters, and half of a surrogate pair is not text.
+    private static string Fit(string text, int length)
+    {
+        var clean = text.Replace("\0", string.Empty, StringComparison.Ordinal);
+        if (clean.Length <= length)
+        {
+            return clean;
+        }
+
+        return clean[..(char.IsHighSurrogate(clean[length - 1]) ? length - 1 : length)];
     }
 
     private static IQueryable<QueuedJob> Free(DbSet<QueuedJob> jobs, long now) =>
