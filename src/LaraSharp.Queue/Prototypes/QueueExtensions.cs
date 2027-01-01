@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -21,6 +23,35 @@ public static partial class QueueExtensions
             .ValidateOnStart();
         services.TryAddSingleton<JobSerializer>();
         services.TryAddSingleton<JobRunner>();
+        return services;
+    }
+
+    /// <summary>
+    /// Adds <see cref="IJobQueue"/> with jobs kept in the database of <typeparamref name="TContext"/>, and reads the
+    /// <c>Queue</c> section. The context's model must include <c>modelBuilder.AddLaraSharpQueue()</c>.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The queue already uses another context.</exception>
+    public static IServiceCollection AddLaraSharpQueue<TContext>(
+        this IServiceCollection services,
+        IConfiguration configuration)
+        where TContext : DbContext
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        var existing = services.FirstOrDefault(descriptor => descriptor.ServiceType == typeof(IJobStore));
+        if (existing is not null)
+        {
+            return existing.ImplementationType == typeof(JobStore<TContext>)
+                ? services
+                : throw new InvalidOperationException("The queue can use only one DbContext.");
+        }
+
+        services.AddLaraSharpQueue();
+        services.AddOptions<QueueOptions>().Bind(configuration.GetSection("Queue"));
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<IJobStore, JobStore<TContext>>();
+        services.AddScoped<IJobQueue, JobQueue<TContext>>();
         return services;
     }
 
