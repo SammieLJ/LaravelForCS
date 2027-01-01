@@ -99,7 +99,7 @@ public sealed class QueuedListenerTests
         await DrainAsync(database);
 
         Assert.Equal(
-            [("index", new OrderPlaced(7)), ("in-process", new OrderPlaced(7)), ("mail", new OrderPlaced(7))],
+            [("in-process", new OrderPlaced(7)), ("index", new OrderPlaced(7)), ("mail", new OrderPlaced(7))],
             seen.Calls.OrderBy(call => call.Listener, StringComparer.Ordinal));
     }
 
