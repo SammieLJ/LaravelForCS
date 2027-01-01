@@ -22,7 +22,7 @@ Application / generated project
         ├── LaraSharp.Hosting ────────> LaraSharp.Abstractions
         ├── LaraSharp.Routing ────────> LaraSharp.Validation
         ├── LaraSharp.Data ───────────> EF Core
-        └── LaraSharp.Http, Authentication, Cache, Events      (independent of each other)
+        ├── LaraSharp.Http, Authentication, Cache, Events      (independent of each other)
         └── LaraSharp.Queue ──────────> EF Core
 
 Microsoft.Extensions + ASP.NET Core + EF Core are platform foundations,
