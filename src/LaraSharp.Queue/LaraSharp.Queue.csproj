@@ -13,5 +13,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="LaraSharp.Queue.Tests" />
+    <InternalsVisibleTo Include="LaraSharp.Scheduler" />
+    <InternalsVisibleTo Include="LaraSharp.Scheduler.Tests" />
   </ItemGroup>
 </Project>

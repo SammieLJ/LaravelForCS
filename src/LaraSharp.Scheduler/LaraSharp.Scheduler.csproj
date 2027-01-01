@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>LaraSharp.Scheduler</PackageId>
+    <Description>Queues jobs on a cron schedule for the LaraSharp framework (prototype).</Description>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Cronos" />
+    <ProjectReference Include="..\LaraSharp.Queue\LaraSharp.Queue.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LaraSharp.Scheduler.Tests" />
+  </ItemGroup>
+</Project>
