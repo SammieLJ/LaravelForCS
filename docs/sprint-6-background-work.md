@@ -67,7 +67,7 @@ One pull request per task, as in Sprint 5.
 
 ### Acceptance
 
-- **JOB-01:** a payload is turned back into a job only through a registered name. Unknown names and bad payloads fail
+- **JOB-01** (implemented; registration is `services.AddJob<TJob, THandler>("name")`): a payload is turned back into a job only through a registered name. Unknown names and bad payloads fail
   the job without creating any other type. Payload size is limited.
 - **JOB-02:** two workers on the same database never hold the same job at the same time (tested on both providers).
   Rolling back the application's changes also removes the job.
