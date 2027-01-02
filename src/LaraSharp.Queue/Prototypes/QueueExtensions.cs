@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -63,6 +64,11 @@ public static partial class QueueExtensions
         services.AddLogging();
         services.TryAddSingleton<JobProcessor>();
         services.AddHostedService<QueueWorker>();
+
+        // larasharp queue:failed and queue:retry.
+        services.TryAddSingleton(QueueCommandRequest.FromEnvironment());
+        services.AddHostedService<QueueCommandService<TContext>>();
+        services.TryAddEnumerable(ServiceDescriptor.Transient<IStartupFilter, QueueCommandStartupFilter>());
         return services;
     }
 

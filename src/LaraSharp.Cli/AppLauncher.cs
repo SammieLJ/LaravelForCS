@@ -3,19 +3,19 @@ using System.Diagnostics;
 
 namespace LaraSharp.Cli;
 
-/// <summary>The result of running an application for <c>route:list</c>.</summary>
+/// <summary>The result of running an application for the tool.</summary>
 /// <param name="ExitCode">The exit code, or <see langword="null"/> when the application had to be stopped after the timeout.</param>
 /// <param name="Output">The last lines the application wrote.</param>
 internal sealed record AppRun(int? ExitCode, string Output);
 
-/// <summary>Starts an application so that it writes its routes to a file.</summary>
+/// <summary>Starts an application so that it writes what the tool asks for to a file.</summary>
 internal interface IAppLauncher
 {
     /// <param name="project">The project directory or project file.</param>
     /// <param name="build">Whether to build the project first.</param>
-    /// <param name="dumpFile">The file the application must write its routes to.</param>
+    /// <param name="variables">Environment variables that tell the application what to write, and where.</param>
     /// <param name="timeout">How long to wait before stopping the application.</param>
-    AppRun Run(string project, bool build, string dumpFile, TimeSpan timeout);
+    AppRun Run(string project, bool build, IReadOnlyDictionary<string, string> variables, TimeSpan timeout);
 }
 
 /// <summary>Runs the application with <c>dotnet run</c>.</summary>
@@ -26,7 +26,7 @@ internal sealed class DotnetRunLauncher : IAppLauncher
     /// <summary>The setting the framework reads; see <c>LaraSharp.Hosting</c>.</summary>
     internal const string DumpVariable = "LaraSharp__RouteListFile";
 
-    public AppRun Run(string project, bool build, string dumpFile, TimeSpan timeout)
+    public AppRun Run(string project, bool build, IReadOnlyDictionary<string, string> variables, TimeSpan timeout)
     {
         var start = new ProcessStartInfo("dotnet")
         {
@@ -47,7 +47,10 @@ internal sealed class DotnetRunLauncher : IAppLauncher
             start.ArgumentList.Add("--no-build");
         }
 
-        start.Environment[DumpVariable] = dumpFile;
+        foreach (var (name, value) in variables)
+        {
+            start.Environment[name] = value;
+        }
 
         // Port 0 lets the system pick a free port, so a running copy of the application does not conflict.
         start.Environment["ASPNETCORE_URLS"] = "http://127.0.0.1:0";

@@ -81,8 +81,9 @@ internal sealed class SchedulerService<TContext>(
     private bool IsEnabled()
     {
         var configuration = services.GetService<IConfiguration>();
-        // route:list starts the application only to read its routes.
-        return !string.Equals(configuration?["Scheduler:Enabled"], "false", StringComparison.OrdinalIgnoreCase)
+        // The larasharp tool starts the application to read routes or failed jobs.
+        return services.GetService<QueueCommandRequest>() is not { IsRequested: true }
+            && !string.Equals(configuration?["Scheduler:Enabled"], "false", StringComparison.OrdinalIgnoreCase)
             && string.IsNullOrEmpty(configuration?["LaraSharp:RouteListFile"]);
     }
 }

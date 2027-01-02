@@ -186,8 +186,9 @@ public sealed class RouteListCommandTests : IDisposable
 
         public TimeSpan Timeout { get; private set; }
 
-        public AppRun Run(string project, bool build, string dumpFile, TimeSpan timeout)
+        public AppRun Run(string project, bool build, IReadOnlyDictionary<string, string> variables, TimeSpan timeout)
         {
+            var dumpFile = variables["LaraSharp__RouteListFile"];
             WasRun = true;
             Project = project;
             Build = build;

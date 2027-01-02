@@ -146,6 +146,17 @@ jobs:
           } finally {
             taskkill /T /F /PID $app.Id
           }
+      - name: List and retry failed jobs with the installed tool
+        run: |
+          export PATH="$RUNNER_TEMP/tool:$PATH"
+          app="$GITHUB_WORKSPACE/tests/LaraSharp.Queue.CommandApp"
+          dotnet run --project "$app" -- --seed
+          larasharp queue:failed --project "$app" | tee failed.txt
+          grep --quiet 'mail server is away' failed.txt
+          if larasharp queue:retry 999 --project "$app"; then exit 1; fi
+          larasharp queue:retry all --project "$app" | tee retried.txt
+          grep --quiet 'put back in the queue: 1.' retried.txt
+          larasharp queue:failed --project "$app" | grep --quiet 'No failed jobs.'
       - name: End to end with migrations (new, make:resource, make:migration, migrate)
         run: |
           export PATH="$RUNNER_TEMP/tool:$PATH"
