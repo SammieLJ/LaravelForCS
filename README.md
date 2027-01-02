@@ -31,6 +31,7 @@ The sample serves `GET /` and a `/posts` resource with validation. Run it with `
 - `src/LaraSharp.Cache` — [caching prototype](docs/caching.md) over HybridCache.
 - `src/LaraSharp.Events` — [in-process events](docs/events.md).
 - `src/LaraSharp.Queue` — job queue prototype, being built in [Sprint 6](docs/sprint-6-background-work.md).
+- `src/LaraSharp.Scheduler` — queues jobs on a cron schedule (prototype).
 - `src/LaraSharp.Cli` — command-line tool: generators, `new`, `route:list`, migration wrappers ([CLI](docs/cli.md)).
 - `src/LaraSharp.Data` — [Entity Framework Core conventions](docs/data.md).
 - `samples/LaraSharp.Web` — minimal runnable example.

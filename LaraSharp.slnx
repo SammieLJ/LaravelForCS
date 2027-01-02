@@ -9,6 +9,7 @@
     <Project Path="src/LaraSharp.Cli/LaraSharp.Cli.csproj" />
     <Project Path="src/LaraSharp.Events/LaraSharp.Events.csproj" />
     <Project Path="src/LaraSharp.Queue/LaraSharp.Queue.csproj" />
+    <Project Path="src/LaraSharp.Scheduler/LaraSharp.Scheduler.csproj" />
     <Project Path="src/LaraSharp.Abstractions/LaraSharp.Abstractions.csproj" />
     <Project Path="src/LaraSharp.Hosting/LaraSharp.Hosting.csproj" />
   </Folder>
@@ -26,6 +27,7 @@
     <Project Path="tests/LaraSharp.Events.Tests/LaraSharp.Events.Tests.csproj" />
     <Project Path="tests/LaraSharp.Authentication.Tests/LaraSharp.Authentication.Tests.csproj" />
     <Project Path="tests/LaraSharp.Queue.Tests/LaraSharp.Queue.Tests.csproj" />
+    <Project Path="tests/LaraSharp.Scheduler.Tests/LaraSharp.Scheduler.Tests.csproj" />
     <Project Path="tests/Blog.Tests/Blog.Tests.csproj" />
   </Folder>
 </Solution>

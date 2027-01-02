@@ -74,7 +74,7 @@ One pull request per task, as in Sprint 5.
 - **JOB-03** (implemented; one job at a time per application, settings in the `Queue` section): tests cover retry and delay, the last failure, a handler that runs too long, a worker that stops during a
   job, and a job left behind by a crashed process. Time is controlled with `TimeProvider`, without sleeping in tests.
 - **JOB-04** (implemented; `AddQueuedListener<TEvent, TListener>("name")`): a queued listener runs after the request, from the database; in-process listeners behave as before.
-- **JOB-05:** a due task is queued once, also with two application instances. Time zone and daylight saving are tested.
+- **JOB-05** (implemented; `AddSchedule<TContext>` and `modelBuilder.AddLaraSharpScheduler()`): a due task is queued once, also with two application instances. Time zone and daylight saving are tested.
 - **JOB-06:** `queue:failed` lists id, job name, attempts, time and error; `queue:retry <id>` and `queue:retry all` make
   failed jobs available again with a fresh attempt count. An unknown id is an error. Neither command starts the worker
   or serves requests. Tested end to end on Linux and Windows.

@@ -23,7 +23,8 @@ Application / generated project
         ├── LaraSharp.Routing ────────> LaraSharp.Validation
         ├── LaraSharp.Data ───────────> EF Core
         ├── LaraSharp.Http, Authentication, Cache, Events      (independent of each other)
-        └── LaraSharp.Queue ──────────> LaraSharp.Events, EF Core
+        ├── LaraSharp.Queue ──────────> LaraSharp.Events, EF Core
+        └── LaraSharp.Scheduler ──────> LaraSharp.Queue
 
 Microsoft.Extensions + ASP.NET Core + EF Core are platform foundations,
 not dependencies of the neutral Abstractions package.
@@ -46,7 +47,8 @@ Keep `LaraSharp.Abstractions` free of ASP.NET Core and EF Core references. Hosti
 | `LaraSharp.Events` | In-process events | ASP.NET Core shared framework | yes |
 | `LaraSharp.Cli` | Project creation and developer commands, including migration wrappers | No runtime dependency on optional providers | yes |
 | `LaraSharp.Queue` | Database job queue (prototype, in progress) | ASP.NET Core shared framework + EF Core | partly |
-| `LaraSharp.Mail`, `Storage`, `Scheduler` | Optional infrastructure integrations | Each provider/feature isolated | no |
+| `LaraSharp.Scheduler` | Queues jobs on a cron schedule (prototype) | Queue + Cronos | yes |
+| `LaraSharp.Mail`, `Storage` | Optional infrastructure integrations | Each provider/feature isolated | no |
 
 Each package is created only when it contains a useful implementation and tests. Avoid a single mandatory meta-package; a later convenience package may compose defaults without hiding package-level control.
 
