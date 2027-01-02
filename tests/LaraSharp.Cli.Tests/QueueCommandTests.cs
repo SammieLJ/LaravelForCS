@@ -8,7 +8,7 @@ public sealed class QueueCommandTests : IDisposable
         {
           "error": null, "retried": 0, "total": 1,
           "jobs": [ { "id": 7, "name": "send-mail", "attempts": 3, "failedAt": "2027-01-02T10:00:00+00:00",
-                      "errorType": "System.TimeoutException", "errorMessage": "too\\u001b[31m\\nslow" } ]
+                      "errorType": "System.TimeoutException", "errorMessage": "too\u001b[31m\nslow" } ]
         }
         """;
 
