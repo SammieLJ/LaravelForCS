@@ -76,6 +76,22 @@ Creates a runnable application with a sample Post resource.
 larasharp new <Name> [--output <dir>] [--framework-path <dir> | --framework-version <version>]
 ```
 
+## `queue:failed`
+
+Lists failed jobs. Runs the application's startup code.
+
+```text
+larasharp queue:failed --project <dir|file> [--environment <name>] [--json] [--no-build] [--timeout <seconds>]
+```
+
+## `queue:retry`
+
+Puts failed jobs back in the queue. Runs the application's startup code.
+
+```text
+larasharp queue:retry <id|all> --project <dir|file> [--environment <name>] [--no-build] [--timeout <seconds>]
+```
+
 ## `route:list`
 
 Lists the routes of an application. Runs the application's startup code.

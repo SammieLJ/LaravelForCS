@@ -83,7 +83,11 @@ public sealed class RouteListCommand : ICommand
         var dumpFile = Path.Combine(Path.GetTempPath(), $"larasharp-routes-{Guid.NewGuid():N}.json");
         try
         {
-            var run = _launcher.Run(project, build, dumpFile, TimeSpan.FromSeconds(timeoutSeconds));
+            var run = _launcher.Run(
+                project,
+                build,
+                new Dictionary<string, string> { [DotnetRunLauncher.DumpVariable] = dumpFile },
+                TimeSpan.FromSeconds(timeoutSeconds));
 
             if (run.ExitCode is null)
             {

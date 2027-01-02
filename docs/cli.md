@@ -29,6 +29,8 @@ Run `larasharp list` for all commands and `larasharp <command> --help` for one c
 | `make:migration` | Adds a migration (runs `dotnet ef migrations add`). |
 | `migrate` | Applies pending migrations (runs `dotnet ef database update`). |
 | `new` | Creates a runnable application with a sample Post resource. |
+| `queue:failed` | Lists failed jobs. Runs the application's startup code. |
+| `queue:retry` | Puts failed jobs back in the queue. Runs the application's startup code. |
 | `route:list` | Lists the routes of an application. Runs the application's startup code. |
 
 CI packs and installs the tool on Linux and Windows and generates a resource with it, so the embedded
@@ -107,6 +109,24 @@ larasharp migrate --project src/App
 - The commands run in the project's directory, show the output of `dotnet build` and `dotnet ef` and return 0 or 1.
 - Review each migration before you apply it. `migrate` changes the database named by the project's
   configuration, so check the connection string first.
+
+## queue:failed and queue:retry
+
+```bash
+larasharp queue:failed --project . --environment Development
+larasharp queue:retry 12 --project . --environment Development
+larasharp queue:retry all --project . --environment Development
+```
+
+For applications that use `AddLaraSharpQueue<TContext>`. The tool runs the application with `dotnet run`, so its
+startup code runs and it uses the database it is configured for. The application does the one operation and stops:
+the worker and the scheduler stay off and any request is answered with 503.
+
+Without `--environment`, the environment is `ASPNETCORE_ENVIRONMENT` of your shell, or else Production. A new
+application keeps its development key and settings under `Development`. Check which database you are about to change.
+
+A retried job starts again with no attempts counted. `queue:failed` lists at most the newest 1000 jobs; error messages
+can contain private data.
 
 ## route:list
 

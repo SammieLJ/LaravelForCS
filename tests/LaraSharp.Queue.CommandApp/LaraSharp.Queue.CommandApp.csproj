@@ -1,0 +1,10 @@
+<!-- The smallest application with a queue. CI runs queue:failed and queue:retry against it. -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <ProjectReference Include="../../src/LaraSharp.Queue/LaraSharp.Queue.csproj" />
+  </ItemGroup>
+</Project>

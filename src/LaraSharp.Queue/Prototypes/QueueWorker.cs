@@ -10,13 +10,16 @@ internal sealed class QueueWorker(
     JobProcessor processor,
     IOptions<QueueOptions> options,
     IConfiguration? configuration,
+    QueueCommandRequest command,
     TimeProvider time,
     ILogger<QueueWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        // route:list starts the application only to read its routes; it must not run jobs meanwhile.
-        if (!options.Value.Worker.Enabled || !string.IsNullOrEmpty(configuration?["LaraSharp:RouteListFile"]))
+        // The larasharp tool starts the application to read routes or failed jobs; it must not run jobs meanwhile.
+        if (!options.Value.Worker.Enabled
+            || command.IsRequested
+            || !string.IsNullOrEmpty(configuration?["LaraSharp:RouteListFile"]))
         {
             return;
         }
